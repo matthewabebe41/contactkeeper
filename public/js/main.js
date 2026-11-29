@@ -4484,7 +4484,6 @@ const allUsers = await getAllUsers();
         })
     });
 
-
    contactEmailAddressElement.innerHTML = contact.emailaddress;
    contactEmailAddressElement.style.fontFamily = "sans-serif";
    contactEmailAddressElement.style.fontSize = "small";
@@ -4565,7 +4564,7 @@ const allUsers = await getAllUsers();
 };
 
 async function renderMobileContactContent() {
-const allUsers = await getAllUsers();
+    const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
     let matchingUser;
     for (let i = 0; i < allUsers.length; i++) {
@@ -4583,37 +4582,16 @@ const allUsers = await getAllUsers();
     const userImageContainer = document.querySelector("#mobile-user-image-container");
     // const userImage = new Image();
 
-    
-    const contactFavoriteIcon = document.querySelector("#mobile-contact-favorite-icon");
-    console.log(contact_id)
-    if (contact.favorite === true) {
-        contactFavoriteIcon.style.display = "block";
-    } else {
-        contactFavoriteIcon.style.display = "none";
-    }
+    const contactImageElement = document.querySelector("#mobile-contact-image");
+    const contactImage = await getAContactImage(user_id, contact_id)
+    const imageString = `data:${contactImage.contentType};base64,${contactImage.image}`
+    contactImageElement.setAttribute("src", imageString);
+    // contactImageElement.style.borderRadius = "50%";
 
     const contactHeaderFullNameElement = document.querySelector("#mobile-contact-name");
     const contactHeaderEmailElement = document.querySelector("#mobile-contact-email");
     const contactOrganizationAndRoleElement = document.querySelector("#mobile-contact-organization-and-role")
     contactHeaderFullNameElement.innerHTML = `${contact.firstname} ${contact.lastname}`;
-    // contactHeaderFullNameElement.style.fontFamily = "sans-serif";
-    // contactHeaderEmailElement.style.fontFamily = "sans-serif";
-    // contactOrganizationAndRoleElement.style.fontFamily = "sans-serif"
-
-    const contactHeaderFullNameElementText = contactHeaderFullNameElement.innerHTML;
-    const ellipsis = "..."
-    const contactHeaderFullNameShortElement = contactHeaderFullNameElementText.slice(0, 12) + ellipsis
-    
-    if (contactHeaderFullNameElementText.length > 12) {
-        contactHeaderFullNameElement.innerHTML = contactHeaderFullNameShortElement;
-    }
-    
-    if (contact.emailaddress !== null && contact.emailaddress !== "") {
-        contactHeaderEmailElement.innerHTML = `${contact.emailaddress}`;
-    } else {
-        contactHeaderEmailElement.innerHTML = "text";
-        contactHeaderEmailElement.style.visibility = "hidden";
-    }
 
     if (contact.organization !== null && contact.organization !== "" && contact.organization_role !== null && contact.organization_role !== "") {
         contactOrganizationAndRoleElement.innerHTML = `${contact.organization} || ${contact.organization_role}`
@@ -4624,58 +4602,7 @@ const allUsers = await getAllUsers();
     } else {
         contactOrganizationAndRoleElement.innerHTML = "text"
         contactOrganizationAndRoleElement.style.visibility = "hidden"
-    }
-
-    requestAnimationFrame(() => {
-        const screenWidth = window.innerWidth;
-        const screenHeight = window.innerHeight;
-        const mobileContactHeaderElement = document.querySelector("#mobile-contact-header-container");
-        const mobileContactHeaderElementHeight = mobileContactHeaderElement.clientHeight;
-        const mobileContactImageCircleElement = document.querySelector("#mobile-contact-image-circle");
-        const mobileContactFavoriteSquareElement = document.querySelector("#mobile-contact-favorite-square")
-        const newWidth = (80 / 100) * mobileContactHeaderElementHeight
-        const newWidthStr = newWidth.toString() + "px"
-
-        mobileContactImageCircleElement.style.width = newWidthStr
-        mobileContactFavoriteSquareElement.style.width = newWidthStr
-
-        const ellipsis = "..."
-        const mobileContactHeaderNameContainer = document.querySelector("#mobile-contact-name-container");
-        const mobileContactHeaderNameContainerWidth = mobileContactHeaderNameContainer.clientWidth;
-        const contactHeaderEmailElementWidth = contactHeaderEmailElement.clientWidth
-        const contactHeaderEmailElementText = contactHeaderEmailElement.textContent;
-        const contactHeaderEmailTextSlice = contactHeaderEmailElementText.slice(0, 20) + ellipsis;
-        if (contactHeaderEmailElementWidth > mobileContactHeaderNameContainerWidth) {
-            contactHeaderEmailElement.innerHTML = contactHeaderEmailTextSlice;
-        }
-
-        // console.log(mobileContactHeaderElement.clientHeight)
-
-        const elOrg = contactOrganizationAndRoleElement;
-        const elOrgHeight = elOrg.clientHeight;
-        const elOrgWidth = elOrg.clientWidth;
-        const elOrgText = elOrg.innerText;
-        const elOrgTextSlice = elOrgText.slice(0, 22) + ellipsis;
-        const elOrgSecondTextSlice = elOrgText.slice(0, 18) + ellipsis;
-        const elOrgThirdTextSlice = elOrgText.slice(0, 14) + ellipsis;
-        if (elOrgHeight > 22) {
-            elOrg.innerHTML = elOrgTextSlice
-        }
-        if (elOrgHeight > 22) {
-            elOrg.innerHTML = elOrgSecondTextSlice
-        }
-
-        if (elOrgWidth > mobileContactHeaderNameContainerWidth) {
-            elOrg.innerHTML = elOrgTextSlice
-        }
-        if (elOrgWidth > mobileContactHeaderNameContainerWidth) {
-            elOrg.innerHTML = elOrgSecondTextSlice
-        }
-        if (elOrgWidth > mobileContactHeaderNameContainerWidth) {
-            elOrg.innerHTML = elOrgThirdTextSlice
-        }
-        console.log(elOrgHeight)
-    });
+    };
     
     const mobileContactImageElement = document.querySelector("#mobile-contact-image")
     const mobileContactInformationContainer = document.createElement("div");
@@ -4684,6 +4611,7 @@ const allUsers = await getAllUsers();
     mobileContactInformationContainer.style.display = "flex";
     mobileContactInformationContainer.style.top = "24.3%";
     mobileContactInformationContainer.style.width = "100%";
+    mobileContactInformationContainer.style.visibility = "hidden";
     const mobileContactInformationColumn = document.createElement("div");
     mobileContactInformationColumn.style.display = "flex";
     mobileContactInformationColumn.style.flexDirection = "column";
@@ -4751,14 +4679,31 @@ const allUsers = await getAllUsers();
     mobileContactBirthdayTextElement.innerHTML = `${contact.birthday}`
 
     const mobileContactEmailContainer = document.createElement("div");
+    mobileContactEmailContainer.setAttribute("id", "mobile-contact-email-container")
     mobileContactEmailContainer.style.display = "flex";
     mobileContactEmailContainer.style.flexDirection = "column";
     mobileContactEmailContainer.style.width = "95%";
-    mobileContactEmailContainer.style.marginBottom = "10px"
+    mobileContactEmailContainer.style.marginBottom = "10px";
+    const mobileContactEmailLabelSelectContainer = document.createElement("div");
+    mobileContactEmailLabelSelectContainer.style.display = "flex";
+    mobileContactEmailLabelSelectContainer.style.alignItems = "flex-end";
+    const mobileContactEmailLabelContainer = document.createElement("div");
+    mobileContactEmailLabelContainer.style.width = "70px";
+    const mobileContactEmailSelectContainer = document.createElement("div");
+    mobileContactEmailSelectContainer.style.display = "flex";
+    mobileContactEmailSelectContainer.style.width = "35%";
+    mobileContactEmailSelectContainer.style.justifyContent = "space-between";
+    mobileContactEmailSelectContainer.style.marginBottom = "2px";
+    mobileContactEmailSelectContainer.style.marginLeft = "12px";
+    const mobileContactEmailSelectElement = document.createElement("select");
+    mobileContactEmailSelectElement.setAttribute("id", "mobile-select-view-contact-email");
+    mobileContactEmailSelectElement.style.width = "150px";
+    mobileContactEmailSelectElement.style.height = "19px";
     const mobileContactEmailLabelElement = document.createElement("label");
     mobileContactEmailLabelElement.style.fontWeight = "bold";
     mobileContactEmailLabelElement.innerHTML = "Email";
     const mobileContactEmailTextElement = document.createElement("textarea");
+    mobileContactEmailTextElement.setAttribute("id", "mobile-contact-emailaddress")
     mobileContactEmailTextElement.readOnly = "true";
     mobileContactEmailTextElement.style.fontSize = "16px";
     mobileContactEmailTextElement.style.fontFamily = "sans serif"
@@ -4767,17 +4712,34 @@ const allUsers = await getAllUsers();
     mobileContactEmailTextElement.style.height = "72px";
     mobileContactEmailTextElement.style.outline = "none";
     mobileContactEmailTextElement.style.resize = "none";
-    mobileContactEmailTextElement.innerHTML = `${contact.emailaddress}`
+    // mobileContactEmailTextElement.innerHTML = `${contact.emailaddress}`
 
     const mobileContactPhonenumberContainer = document.createElement("div");
+    mobileContactPhonenumberContainer.setAttribute("id", "mobile-contact-phonenumber-container")
     mobileContactPhonenumberContainer.style.display = "flex";
     mobileContactPhonenumberContainer.style.flexDirection = "column";
     mobileContactPhonenumberContainer.style.width = "95%";
     mobileContactPhonenumberContainer.style.marginBottom = "10px";
+    const mobileContactPhonenumberLabelSelectContainer = document.createElement("div");
+    mobileContactPhonenumberLabelSelectContainer.style.display = "flex";
+    mobileContactPhonenumberLabelSelectContainer.style.alignItems = "flex-end";
+    const mobileContactPhonenumberLabelContainer = document.createElement("div");
+    mobileContactPhonenumberLabelContainer.style.width = "70px";
+    const mobileContactPhonenumberSelectContainer = document.createElement("div");
+    mobileContactPhonenumberSelectContainer.style.display = "flex";
+    mobileContactPhonenumberSelectContainer.style.width = "35%";
+    mobileContactPhonenumberSelectContainer.style.justifyContent = "space-between";
+    mobileContactPhonenumberSelectContainer.style.marginBottom = "2px";
+    mobileContactPhonenumberSelectContainer.style.marginLeft = "12px";
+    const mobileContactPhonenumberSelectElement = document.createElement("select");
+    mobileContactPhonenumberSelectElement.setAttribute("id", "mobile-select-view-contact-phonenumber");
+    mobileContactPhonenumberSelectElement.style.width = "150px";
+    mobileContactPhonenumberSelectElement.style.height = "19px";
     const mobileContactPhonenumberLabelElement = document.createElement("label");
     mobileContactPhonenumberLabelElement.style.fontWeight = "bold";
-    mobileContactPhonenumberLabelElement.innerHTML = "Phone Number";
+    mobileContactPhonenumberLabelElement.innerHTML = "Phone";
     const mobileContactPhonenumberTextElement = document.createElement("textarea");
+    mobileContactPhonenumberTextElement.setAttribute("id", "mobile-contact-phonenumber");
     mobileContactPhonenumberTextElement.readOnly = "true";
     mobileContactPhonenumberTextElement.style.fontSize = "16px";
     mobileContactPhonenumberTextElement.style.fontFamily = "sans serif"
@@ -4786,17 +4748,34 @@ const allUsers = await getAllUsers();
     mobileContactPhonenumberTextElement.style.height = "72px";
     mobileContactPhonenumberTextElement.style.outline = "none";
     mobileContactPhonenumberTextElement.style.resize = "none";
-    mobileContactPhonenumberTextElement.innerHTML = `${contact.phonenumber}`
+    // mobileContactPhonenumberTextElement.innerHTML = `${contact.phonenumber}`
 
     const mobileContactAddressContainer = document.createElement("div");
+    mobileContactAddressContainer.setAttribute("id", "mobile-contact-address-container");
     mobileContactAddressContainer.style.display = "flex";
     mobileContactAddressContainer.style.flexDirection = "column";
     mobileContactAddressContainer.style.width = "95%";
     mobileContactAddressContainer.style.marginBottom = "10px";
+    const mobileContactAddressLabelSelectContainer = document.createElement("div");
+    mobileContactAddressLabelSelectContainer.style.display = "flex";
+    mobileContactAddressLabelSelectContainer.style.alignItems = "flex-end";
+    const mobileContactAddressLabelContainer = document.createElement("div");
+    mobileContactAddressLabelContainer.style.width = "70px";
+    const mobileContactAddressSelectContainer = document.createElement("div");
+    mobileContactAddressSelectContainer.style.display = "flex";
+    mobileContactAddressSelectContainer.style.width = "35%";
+    mobileContactAddressSelectContainer.style.justifyContent = "space-between";
+    mobileContactAddressSelectContainer.style.marginBottom = "2px";
+    mobileContactAddressSelectContainer.style.marginLeft = "12px";
+    const mobileContactAddressSelectElement = document.createElement("select");
+    mobileContactAddressSelectElement.setAttribute("id", "mobile-select-view-contact-address");
+    mobileContactAddressSelectElement.style.width = "150px";
+    mobileContactAddressSelectElement.style.height = "19px";
     const mobileContactAddressLabelElement = document.createElement("label");
     mobileContactAddressLabelElement.style.fontWeight = "bold";
     mobileContactAddressLabelElement.innerHTML = "Address";
     const mobileContactAddressTextElement = document.createElement("textarea");
+    mobileContactAddressTextElement.setAttribute("id", "mobile-contact-address");
     mobileContactAddressTextElement.readOnly = "true";
     mobileContactAddressTextElement.style.fontSize = "16px";
     mobileContactAddressTextElement.style.fontFamily = "sans serif"
@@ -4805,7 +4784,7 @@ const allUsers = await getAllUsers();
     mobileContactAddressTextElement.style.height = "72px";
     mobileContactAddressTextElement.style.outline = "none";
     mobileContactAddressTextElement.style.resize = "none";
-    mobileContactAddressTextElement.innerHTML = `${contact.homeaddress}`
+    // mobileContactAddressTextElement.innerHTML = `${contact.homeaddress}`
 
     const mobileContactOrganizationContainer = document.createElement("div");
     mobileContactOrganizationContainer.style.display = "flex";
@@ -4846,14 +4825,31 @@ const allUsers = await getAllUsers();
     mobileContactOrganizationRoleTextElement.innerHTML = `${contact.organization_role}`
 
     const mobileContactSocialMediaContainer = document.createElement("div");
+    mobileContactSocialMediaContainer.setAttribute("id", "mobile-contact-social-media-container");
     mobileContactSocialMediaContainer.style.display = "flex";
     mobileContactSocialMediaContainer.style.flexDirection = "column";
     mobileContactSocialMediaContainer.style.width = "95%";
     mobileContactSocialMediaContainer.style.marginBottom = "10px";
+    const mobileContactSocialMediaLabelSelectContainer = document.createElement("div");
+    mobileContactSocialMediaLabelSelectContainer.style.display = "flex";
+    mobileContactSocialMediaLabelSelectContainer.style.alignItems = "flex-end";
+    const mobileContactSocialMediaLabelContainer = document.createElement("div");
+    mobileContactSocialMediaLabelContainer.style.width = "70px";
+    const mobileContactSocialMediaSelectContainer = document.createElement("div");
+    mobileContactSocialMediaSelectContainer.style.display = "flex";
+    mobileContactSocialMediaSelectContainer.style.width = "35%";
+    mobileContactSocialMediaSelectContainer.style.justifyContent = "space-between";
+    mobileContactSocialMediaSelectContainer.style.marginBottom = "2px";
+    mobileContactSocialMediaSelectContainer.style.marginLeft = "12px";
+    const mobileContactSocialMediaSelectElement = document.createElement("select");
+    mobileContactSocialMediaSelectElement.setAttribute("id", "mobile-select-view-contact-social-media");
+    mobileContactSocialMediaSelectElement.style.width = "150px";
+    mobileContactSocialMediaSelectElement.style.height = "19px";
     const mobileContactSocialMediaLabelElement = document.createElement("label");
     mobileContactSocialMediaLabelElement.style.fontWeight = "bold";
-    mobileContactSocialMediaLabelElement.innerHTML = "Social Media";
+    mobileContactSocialMediaLabelElement.innerHTML = "Website";
     const mobileContactSocialMediaTextElement = document.createElement("textarea");
+    mobileContactSocialMediaTextElement.setAttribute("id", "mobile-contact-social-media")
     mobileContactSocialMediaTextElement.readOnly = "true";
     mobileContactSocialMediaTextElement.style.fontSize = "16px";
     mobileContactSocialMediaTextElement.style.fontFamily = "sans serif";
@@ -4926,15 +4922,6 @@ const allUsers = await getAllUsers();
     mobileEditContactButtonElement.style.marginLeft = "2.5px";
     mobileEditContactButtonElement.innerHTML = "Edit";
 
-    if (contact.favorite === true) {
-        mobileAddContactFavoritesButton.innerHTML = "Remove favorite";
-        mobileAddContactFavoritesButton.style.backgroundColor = "indianred";
-    };
-
-    mobileAddContactFavoritesButton.addEventListener("click", function() {
-        updateContactFavorite()
-    }, false)
-
     mobileContactFullNameContainer.appendChild(moblieContactFullNameLabelElement);
     mobileContactFullNameContainer.appendChild(mobileContactFullNameTextElement);
     mobileContactInformationColumn.appendChild(mobileContactFullNameContainer);
@@ -4947,15 +4934,27 @@ const allUsers = await getAllUsers();
     mobileContactBirthdayContainer.appendChild(mobileContactBirthdayTextElement);
     mobileContactInformationColumn.appendChild(mobileContactBirthdayContainer);
 
-    mobileContactEmailContainer.appendChild(mobileContactEmailLabelElement);
+    mobileContactEmailLabelContainer.appendChild(mobileContactEmailLabelElement);
+    mobileContactEmailSelectContainer.appendChild(mobileContactEmailSelectElement);
+    mobileContactEmailLabelSelectContainer.appendChild(mobileContactEmailLabelContainer);
+    mobileContactEmailLabelSelectContainer.appendChild(mobileContactEmailSelectContainer);
+    mobileContactEmailContainer.appendChild(mobileContactEmailLabelSelectContainer);
     mobileContactEmailContainer.appendChild(mobileContactEmailTextElement);
     mobileContactInformationColumn.appendChild(mobileContactEmailContainer);
 
-    mobileContactPhonenumberContainer.appendChild(mobileContactPhonenumberLabelElement);
+    mobileContactPhonenumberLabelContainer.appendChild(mobileContactPhonenumberLabelElement);
+    mobileContactPhonenumberSelectContainer.appendChild(mobileContactPhonenumberSelectElement);
+    mobileContactPhonenumberLabelSelectContainer.appendChild(mobileContactPhonenumberLabelContainer);
+    mobileContactPhonenumberLabelSelectContainer.appendChild(mobileContactPhonenumberSelectContainer);
+    mobileContactPhonenumberContainer.appendChild(mobileContactPhonenumberLabelSelectContainer);
     mobileContactPhonenumberContainer.appendChild(mobileContactPhonenumberTextElement);
     mobileContactInformationColumn.appendChild(mobileContactPhonenumberContainer);
 
-    mobileContactAddressContainer.appendChild(mobileContactAddressLabelElement);
+    mobileContactAddressLabelContainer.appendChild(mobileContactAddressLabelElement);
+    mobileContactAddressSelectContainer.appendChild(mobileContactAddressSelectElement);
+    mobileContactAddressLabelSelectContainer.appendChild(mobileContactAddressLabelContainer);
+    mobileContactAddressLabelSelectContainer.appendChild(mobileContactAddressSelectContainer);
+    mobileContactAddressContainer.appendChild(mobileContactAddressLabelSelectContainer);
     mobileContactAddressContainer.appendChild(mobileContactAddressTextElement);
     mobileContactInformationColumn.appendChild(mobileContactAddressContainer);
 
@@ -4967,7 +4966,11 @@ const allUsers = await getAllUsers();
     mobileContactOrganizationRoleContainer.appendChild(mobileContactOrganizationRoleTextElement);
     mobileContactInformationColumn.appendChild(mobileContactOrganizationRoleContainer);
 
-    mobileContactSocialMediaContainer.appendChild(mobileContactSocialMediaLabelElement);
+    mobileContactSocialMediaLabelContainer.appendChild(mobileContactSocialMediaLabelElement);
+    mobileContactSocialMediaSelectContainer.appendChild(mobileContactSocialMediaSelectElement);
+    mobileContactSocialMediaLabelSelectContainer.appendChild(mobileContactSocialMediaLabelContainer);
+    mobileContactSocialMediaLabelSelectContainer.appendChild(mobileContactSocialMediaSelectContainer);
+    mobileContactSocialMediaContainer.appendChild(mobileContactSocialMediaLabelSelectContainer);
     mobileContactSocialMediaContainer.appendChild(mobileContactSocialMediaTextElement);
     mobileContactInformationColumn.appendChild(mobileContactSocialMediaContainer);
 
@@ -4987,10 +4990,274 @@ const allUsers = await getAllUsers();
     mobileContactInformationColumn.appendChild(mobileEditContactButtonContainer)
     document.body.appendChild(mobileContactInformationContainer)
 
-     if (contact.contact_image !== null) {
-    mobileContactImageElement.style.borderRadius = "50%"
-    mobileContactImageElement.setAttribute("src", contact.contact_image)
-   }
+    const addToFavoritesButton = document.querySelector("#mobile-add-to-favorites-button");
+
+    if (contact.favorite === true) {
+        addToFavoritesButton.innerHTML = "Remove favorite";
+        addToFavoritesButton.style.backgroundColor = "indianred";
+    };
+
+    addToFavoritesButton.addEventListener("click", function() {
+        console.log("change favorite status")
+        updateContactFavorite()
+    }, false)
+
+    const contactFavoriteIcon = document.querySelector("#mobile-contact-favorite-icon");
+    if (contact.favorite === true) {
+        contactFavoriteIcon.style.display = "block";
+    } else {
+        contactFavoriteIcon.style.display = "none";
+    }
+
+    const contactEmailAddresses = await getAContactEmailAddresses(user_id, contact_id)
+        // console.log(contactEmailAddresses)
+    if (contactEmailAddresses.length > 0) {
+        contactHeaderEmailElement.innerHTML = contactEmailAddresses[0].emailaddress
+    } else {
+        contactHeaderEmailElement.innerHTML = "Text";
+        contactHeaderEmailElement.style.visibility = "hidden"
+    };
+
+    const viewContactEmailSelectElement = document.querySelector("#mobile-select-view-contact-email");
+    let viewContactEmailLabelOptionsData = []
+    contactEmailAddresses.forEach(contactEmailAddressObj => {
+        const emailLabelOptionsDataObj = {
+            text: contactEmailAddressObj.emailaddresslabel,
+            value: contactEmailAddressObj.emailaddresslabel
+        }
+        viewContactEmailLabelOptionsData.push(emailLabelOptionsDataObj)
+    });
+    // console.log(viewContactEmailLabelOptionsData)
+
+     for (let i = 0; i < viewContactEmailLabelOptionsData.length; i++) {
+        const option = document.createElement("option");
+        // editContactEmailLabelOptionsData[0].style.borderBottom = "1px solid gray"
+        option.text = viewContactEmailLabelOptionsData[i].text;
+        option.value = viewContactEmailLabelOptionsData[i].value;
+
+        if (option.text === contactEmailAddresses.emailaddresslabel) {
+            option.setAttribute("selected", true)
+        }
+
+        viewContactEmailSelectElement.appendChild(option);
+      }
+
+    const contactEmailAddressElement = document.querySelector("#mobile-contact-emailaddress");
+
+    const viewContactEmailLabelSelectedIndex = viewContactEmailSelectElement.selectedIndex;
+    if (viewContactEmailLabelSelectedIndex !== -1) {
+    let selectedEditContactEmailLabel = viewContactEmailSelectElement.options[viewContactEmailLabelSelectedIndex].text
+    console.log(viewContactEmailSelectElement.options[viewContactEmailLabelSelectedIndex].text)
+    const firstSelectedIndex = viewContactEmailSelectElement.options[viewContactEmailLabelSelectedIndex].text
+    console.log(contactEmailAddresses)
+    // let formattedContactEmailAddresses = [];
+
+    contactEmailAddresses.forEach(contactEmailAddressObj => {
+        if (firstSelectedIndex === contactEmailAddressObj.emailaddresslabel) {
+             contactEmailAddressElement.value = contactEmailAddressObj.emailaddress;
+        }
+    })
+} else {
+        const option = document.createElement("option");
+        option.text = "None available"
+        option.value = "None available"
+        contactEmailAddressElement.value = ""
+        viewContactEmailSelectElement.appendChild(option)
+    }
+    viewContactEmailSelectElement.addEventListener("change", function() {
+        const selectedText = this.options[this.selectedIndex].text;
+        console.log('Selected text:', selectedText);
+        // if (editContactEmailLabelSelectedIndex !== -1) {
+        //     console.log(editContactEmailLabelSelectedIndex)
+        // }
+        contactEmailAddresses.forEach(contactEmailAddressObj => {
+            if (selectedText === contactEmailAddressObj.emailaddresslabel && selectedText !== "None available") {
+                contactEmailAddressElement.value = contactEmailAddressObj.emailaddress
+            };
+        })
+    });
+
+    const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+    // console.log(contactPhoneNumbers)
+    const viewContactPhoneNumberSelectElement = document.querySelector("#mobile-select-view-contact-phonenumber");
+    let viewContactPhoneNumberLabelOptionsData = []
+    contactPhoneNumbers.forEach(contactPhoneNumberAddressObj => {
+        const phoneNumberLabelOptionsDataObj = {
+            text: contactPhoneNumberAddressObj.phonenumberlabel,
+            value: contactPhoneNumberAddressObj.phonenumberlabel
+        }
+        viewContactPhoneNumberLabelOptionsData.push(phoneNumberLabelOptionsDataObj)
+    });
+    // console.log(viewContactPhoneNumberLabelOptionsData)
+
+     for (let i = 0; i < viewContactPhoneNumberLabelOptionsData.length; i++) {
+        const option = document.createElement("option");
+        // editContactEmailLabelOptionsData[0].style.borderBottom = "1px solid gray"
+        option.text = viewContactPhoneNumberLabelOptionsData[i].text;
+        option.value = viewContactPhoneNumberLabelOptionsData[i].value;
+
+        if (option.text === contactPhoneNumbers.phonenumberlabel) {
+            option.setAttribute("selected", true)
+        }
+
+        viewContactPhoneNumberSelectElement.appendChild(option);
+      }
+
+    const contactPhoneNumberElement = document.querySelector("#mobile-contact-phonenumber")
+
+    const viewContactPhoneNumberLabelSelectedIndex = viewContactPhoneNumberSelectElement.selectedIndex;
+    if (viewContactPhoneNumberLabelSelectedIndex !== -1) {
+    let selectedEditContactPhoneNumberLabel = viewContactPhoneNumberSelectElement.options[viewContactPhoneNumberLabelSelectedIndex].text
+    console.log(viewContactPhoneNumberSelectElement.options[viewContactPhoneNumberLabelSelectedIndex].text)
+    const firstSelectedIndex = viewContactPhoneNumberSelectElement.options[viewContactPhoneNumberLabelSelectedIndex].text
+    console.log(contactPhoneNumbers)
+    // let formattedContactEmailAddresses = [];
+
+    contactPhoneNumbers.forEach(contactPhoneNumberObj => {
+            if (firstSelectedIndex === contactPhoneNumberObj.phonenumberlabel) {
+                contactPhoneNumberElement.value = contactPhoneNumberObj.phonenumber;
+            }
+        })
+    } else {
+        const option = document.createElement("option");
+        option.text = "None available"
+        option.value = "None available"
+        contactPhoneNumberElement.value = ""
+        viewContactPhoneNumberSelectElement.appendChild(option)
+    }
+
+    viewContactPhoneNumberSelectElement.addEventListener("change", function() {
+        const selectedText = this.options[this.selectedIndex].text;
+        console.log('Selected text:', selectedText);
+        // if (editContactEmailLabelSelectedIndex !== -1) {
+        //     console.log(editContactEmailLabelSelectedIndex)
+        // }
+        contactPhoneNumbers.forEach(contactPhoneNumberObj => {
+            if (selectedText === contactPhoneNumberObj.phonenumberlabel) {
+                contactPhoneNumberElement.value = contactPhoneNumberObj.phonenumber
+            }
+        })
+    });
+
+    const contactAddresses = await getAContactAddress(user_id, contact_id);
+    // console.log(contactAddresses)
+    const viewContactAddressSelectElement = document.querySelector("#mobile-select-view-contact-address");
+    let viewContactAddressLabelOptionsData = []
+    contactAddresses.forEach(contactAddressObj => {
+        const addressLabelOptionsDataObj = {
+            text: contactAddressObj.addresslabel,
+            value: contactAddressObj.addresslabel
+        }
+        viewContactAddressLabelOptionsData.push(addressLabelOptionsDataObj)
+    });
+    console.log(viewContactAddressLabelOptionsData)
+
+     for (let i = 0; i < viewContactAddressLabelOptionsData.length; i++) {
+        const option = document.createElement("option");
+        // editContactEmailLabelOptionsData[0].style.borderBottom = "1px solid gray"
+        option.text = viewContactAddressLabelOptionsData[i].text;
+        option.value = viewContactAddressLabelOptionsData[i].value;
+
+        if (option.text === contactAddresses.addresslabel) {
+            option.setAttribute("selected", true)
+        }
+
+        viewContactAddressSelectElement.appendChild(option);
+    };
+
+    const contactAddressElement = document.querySelector("#mobile-contact-address")
+    const viewContactAddressLabelSelectedIndex = viewContactAddressSelectElement.selectedIndex;
+    if (viewContactAddressLabelSelectedIndex !== -1) {
+    let selectedEditContactAddressLabel = viewContactAddressSelectElement.options[viewContactAddressLabelSelectedIndex].text
+    // console.log(viewContactAddressSelectElement.options[viewContactAddressLabelSelectedIndex].text)
+    const firstSelectedIndex = viewContactAddressSelectElement.options[viewContactAddressLabelSelectedIndex].text
+    // console.log(contactAddresses)
+    // let formattedContactEmailAddresses = [];
+
+    contactAddresses.forEach(contactAddressObj => {
+        if (firstSelectedIndex === contactAddressObj.addresslabel) {
+             contactAddressElement.value = contactAddressObj.address;
+        }
+    })
+} else {
+        const option = document.createElement("option");
+        option.text = "None available"
+        option.value = "None available"
+        contactAddressElement.value = ""
+        viewContactAddressSelectElement.appendChild(option)
+    }
+    viewContactAddressSelectElement.addEventListener("change", function() {
+        const selectedText = this.options[this.selectedIndex].text;
+        console.log('Selected text:', selectedText);
+        // if (editContactEmailLabelSelectedIndex !== -1) {
+        //     console.log(editContactEmailLabelSelectedIndex)
+        // }
+        contactAddresses.forEach(contactAddressObj => {
+            if (selectedText === contactAddressObj.addresslabel) {
+                contactAddressElement.value = contactAddressObj.address
+            }
+        })
+    });
+
+    const contactWebsites = await getAContactWebsite(user_id, contact_id);
+    console.log(contactWebsites)
+    const viewContactWebsitesSelectElement = document.querySelector("#mobile-select-view-contact-social-media");
+    let viewContactWebsiteLabelOptionsData = []
+    contactWebsites.forEach(contactWebsiteObj => {
+        const websiteLabelOptionsDataObj = {
+            text: contactWebsiteObj.websitelabel,
+            value: contactWebsiteObj.websitelabel
+        }
+        viewContactWebsiteLabelOptionsData.push(websiteLabelOptionsDataObj)
+    });
+    console.log(viewContactWebsiteLabelOptionsData)
+
+     for (let i = 0; i < viewContactWebsiteLabelOptionsData.length; i++) {
+        const option = document.createElement("option");
+        // editContactEmailLabelOptionsData[0].style.borderBottom = "1px solid gray"
+        option.text = viewContactWebsiteLabelOptionsData[i].text;
+        option.value = viewContactWebsiteLabelOptionsData[i].value;
+
+        if (option.text === contactWebsites.websitelabel) {
+            option.setAttribute("selected", true)
+        }
+
+        viewContactWebsitesSelectElement.appendChild(option);
+    };
+
+    const contactSocialMediaElement = document.querySelector("#mobile-contact-social-media");
+    const viewContactWebsiteLabelSelectedIndex = viewContactWebsitesSelectElement.selectedIndex;
+    if (viewContactWebsiteLabelSelectedIndex !== -1) {
+    let selectedEditContactWebsiteLabel = viewContactWebsitesSelectElement.options[viewContactWebsiteLabelSelectedIndex].text
+    // console.log(viewContactAddressSelectElement.options[viewContactWebsiteLabelSelectedIndex].text)
+    const firstSelectedIndex = viewContactWebsitesSelectElement.options[viewContactWebsiteLabelSelectedIndex].text
+    // console.log(contactAddresses)
+    // let formattedContactEmailAddresses = [];
+
+    contactWebsites.forEach(contactWebsiteObj => {
+        if (firstSelectedIndex === contactWebsiteObj.websitelabel) {
+             contactSocialMediaElement.value = contactWebsiteObj.website;
+        }
+    })
+} else {
+        const option = document.createElement("option");
+        option.text = "None available"
+        option.value = "None available"
+        contactSocialMediaElement.value = ""
+        viewContactWebsitesSelectElement.appendChild(option)
+    }
+    viewContactWebsitesSelectElement.addEventListener("change", function() {
+        const selectedText = this.options[this.selectedIndex].text;
+        console.log('Selected text:', selectedText);
+        // if (editContactEmailLabelSelectedIndex !== -1) {
+        //     console.log(editContactEmailLabelSelectedIndex)
+        // }
+        contactWebsites.forEach(contactWebsiteObj => {
+            if (selectedText === contactWebsiteObj.websitelabel) {
+                contactSocialMediaElement.value = contactWebsiteObj.website
+            }
+        })
+    });
 
     const navigateManageContactGroupsPageButton = document.querySelector("#mobile-navigate-manage-contact-groups-button");
     navigateManageContactGroupsPageButton.addEventListener("click", function() {
@@ -19678,7 +19945,7 @@ async function mobileLoadingPage() {
     sectionTagsArr.forEach(element => {
         element.style.visibility = "hidden";
     });
-}
+};
  
 // domReady(async function() {
 //     await showPages()
@@ -19736,6 +20003,11 @@ window.addEventListener("beforeunload", function () {
         const groupContactsListContainer = document.querySelector("#group-contacts-list-container");
         groupContactsListContainer.style.visibility = "hidden";
     };
+
+    if (window.location.href.startsWith(`${rootUrl}/contact_`)) {
+        const mobileContactInformationContainer = document.querySelector("#mobile-contact-information-container")
+        mobileContactInformationContainer.style.visibility = "hidden";
+    } 
 
     // this.document.body.style.backgroundColor = "beige";
 
@@ -20044,6 +20316,11 @@ if (navigationEntries.length > 0) {
         if (window.location.href.startsWith(`${rootUrl}/group_`)) {
             const groupContactsListContainer = document.querySelector("#mobile-group-contacts-list-container");
             groupContactsListContainer.style.visibility = "visible";
+        };
+
+        if (window.location.href.startsWith(`${rootUrl}/contact_`)) {
+            const contactInformationContainer = document.querySelector("#mobile-contact-information-container");
+            contactInformationContainer.style.visibility = "visible";
         };
     }, 400)
     } else if (window.location.href !== `${rootUrl}/login` && window.location.href !== `${rootUrl}/register` && window.location.href !== `${rootUrl}/recover-password` && previousPage === `${rootUrl}/login`) {
