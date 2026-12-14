@@ -3481,7 +3481,6 @@ const allUsers = await getAllUsers();
     };
 };
 
-//match with desktop code
 async function renderMobileContactsListContent() {
     const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
@@ -4561,6 +4560,72 @@ const allUsers = await getAllUsers();
         // Expected output: "https://example.com/page?name=John+Doe&age=30&city=New+York"
         window.location.href = newURL
     });
+};
+
+async function handleEditContactWebsiteLabelInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+    const contact = await getUserContact(user_id, contact_id);
+
+    const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+    const selectEditContactWebsiteElement = document.querySelector("#select-edit-contact-website");
+    const selectedEditContactWebsiteOptionIndex = selectEditContactWebsiteElement.selectedIndex;
+    const selectedEditContactWebsiteOptionElement = selectEditContactWebsiteElement.options[selectedEditContactWebsiteOptionIndex];
+    const selectedEditContactWebsiteOptionElementId = selectedEditContactWebsiteOptionElement.getAttribute("id");
+    console.log(selectedEditContactWebsiteOptionElement)
+
+    const editContactWebsiteLabelCurrentValueElement = document.querySelector("#edit-contact-website-label-current-value");
+    editContactWebsiteLabelCurrentValueElement.value = selectEditContactWebsiteElement.value
+
+    const editContactWebsiteLabelSelect = document.querySelector("#edit-contact-website-label-select");
+    const editContactWebsiteLabelSelectInputSelectedIndex = editContactWebsiteLabelSelect.selectedIndex;
+    const editContactWebsiteLabelInputElement = document.querySelector("#edit-contact-website-label-input");
+    const editContactWebsiteLabelSecondInputElement = document.querySelector("#edit-contact-website-label-second-input");
+    let websiteLabel = '';
+    // const createNewContactEmailInputElement = document.querySelector("#create-new-contact-email-input")
+    // const emailAddress = createNewContactEmailInputElement.value;
+
+    if (editContactWebsiteLabelSelectInputSelectedIndex !== -1 && editContactWebsiteLabelSelect.style.display !== "none") {
+        websiteLabel = editContactWebsiteLabelSelect.options[editContactWebsiteLabelSelectInputSelectedIndex].text;
+    } else {
+        websiteLabel = editContactWebsiteLabelSecondInputElement.value;
+    };
+
+    // console.log(selectedEditContactEmailOptionElementId)
+
+    let website;
+
+    for (let i = 0; i < contactWebsites.length; i++) {
+        // console.log(contactWebsites[i].emailid.toString())
+        // console.log(selectedEditContactEmailOptionElementId)
+        if (contactWebsites[i].websiteid.toString() === selectedEditContactWebsiteOptionElementId) {
+            website = contactWebsites[i].website;
+        }
+    }
+
+    let newContactWebsiteLabelObj = {
+        userId: user_id,
+        contactId: contact_id,
+        websiteId: selectedEditContactWebsiteOptionElementId,
+        websitelabel: websiteLabel,
+        website: website
+    };
+
+    console.log(newContactWebsiteLabelObj)
+
+    return newContactWebsiteLabelObj
 };
 
 async function renderMobileContactContent() {
@@ -6816,7 +6881,6 @@ const allUsers = await getAllUsers();
     const editContactEmailLabelButton = document.querySelector("#edit-contact-email-label-button");
     editContactEmailLabelButton.addEventListener("click", function() {
         updateContactEmailAddressLabel()
-        // handleEditContactEmailLabelInput()
     });
     // const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id)
     // console.log(contactEmailAddress)
@@ -7956,8 +8020,8 @@ let imageFile;
 //     return imageFile
 // };
 
-async function renderMobileEditContactContent() {
-const allUsers = await getAllUsers();
+async function handleEditContactFirstNameInput() {
+    const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
     let matchingUser;
     for (let i = 0; i < allUsers.length; i++) {
@@ -7968,182 +8032,120 @@ const allUsers = await getAllUsers();
     const user_id = matchingUser.user_id;
     const url = window.location.href.toString()
     const urlBeforeQuery = url.split('?')[0];
-    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
     const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
     const contact = await getUserContact(user_id, contact_id);
 
-    console.log(contact_id)
+    const editContactFirstNameElement = document.querySelector("#edit-contact-firstname");
 
-    const addToFavoritesButton = document.querySelector("#add-to-favorites-button");
-
-    if (contact.favorite === true) {
-        addToFavoritesButton.innerHTML = "Remove favorite";
-        addToFavoritesButton.style.backgroundColor = "indianred";
+    const editContactFirstnameObj = {
+        firstname: editContactFirstNameElement.value,
+        lastname: contact.lastname,
+        gender: contact.gender,
+        birthday: contact.birthday,
+        organization: contact.organization,
+        role: contact.organization_role,
+        favorite: contact.favorite,
+        notes: contact.notes
     };
 
-    // addToFavoritesButton.addEventListener("click", function() {
-    //     updateContactFavorite()
-    // }, false)
+    return editContactFirstnameObj
+};
 
-    const editContactImage = document.querySelector("#mobile-edit-contact-image");
-    if (contact.contact_image !== null && contact.contact_image !== './images/user-2-svgrepo-com.svg') {
-        editContactImage.setAttribute("src", contact.contact_image);
-        editContactImage.style.borderRadius = "50%"
-    };
-
-    const editContactAddPhotoButton = document.querySelector("#mobile-edit-contact-add-photo-button");
-    const editContactRemovePhotoButton = document.querySelector("#mobile-edit-contact-remove-photo-button");
-    editContactRemovePhotoButton.addEventListener("click", function() {
-        const editContactAddPhotoInputElement = document.querySelector("#mobile-edit-contact-add-photo")
-        editContactAddPhotoInputElement.value = ""
-        if (editContactImage.getAttribute("src") !== "./images/user-2-svgrepo-com.svg") {
-            editContactAddPhotoButton.innerHTML = "Save Photo"
+async function handleEditContactLastNameInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
         }
-        editContactImage.setAttribute("src", "./images/user-2-svgrepo-com.svg")
-    })
-
-    if (contact.contact_image !== null && contact.contact_image !== './images/user-2-svgrepo-com.svg') {
-        editContactAddPhotoButton.innerHTML = "Change Photo"
     }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact = await getUserContact(user_id, contact_id);
 
-    editContactAddPhotoButton.addEventListener("click", function() {
-        const editContactAddPhotoInputContainerElement = document.querySelector("#mobile-edit-contact-add-photo-input-container");
-        editContactAddPhotoInputContainerElement.style.display = "none";
-        if (editContactAddPhotoButton.innerHTML === "Save Photo") {
-            mobileUpdateContactImage()
+    const editContactLastNameElement = document.querySelector("#edit-contact-lastname");
+
+    const editContactLastNameObj = {
+        firstname: contact.firstname,
+        lastname: editContactLastNameElement.value,
+        gender: contact.gender,
+        birthday: contact.birthday,
+        organization: contact.organization,
+        role: contact.organization_role,
+        favorite: contact.favorite,
+        notes: contact.notes
+    };
+
+    return editContactLastNameObj; 
+};
+
+async function handleEditContactGenderInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
         }
-    })
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact = await getUserContact(user_id, contact_id);
 
-    const editContactAddPhotoInputContainerElement = document.querySelector("#mobile-edit-contact-add-photo-input-container")
-    editContactAddPhotoButton.addEventListener("click", function() {
-        console.log("edit photo")
-        if (editContactAddPhotoButton.innerHTML !== "Save Photo") {
-            editContactAddPhotoInputContainerElement.style.display = "flex";
+    const editContactGenderElement = document.querySelector("#edit-contact-gender");
+
+    const editContactGenderObj = {
+        firstname: contact.firstname,
+        lastname: contact.lastname,
+        gender: editContactGenderElement.value,
+        birthday: contact.birthday,
+        organization: contact.organization,
+        role: contact.organization_role,
+        favorite: contact.favorite,
+        notes: contact.notes
+    };
+
+    return editContactGenderObj; 
+};
+
+async function handleEditContactBirthdayInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
         }
-    });
-    const closeEditContactAddPhotoIcon = document.querySelector("#mobile-close-edit-contact-add-photo-icon");
-    closeEditContactAddPhotoIcon.addEventListener("click", function(event) {
-        window.location.reload()
-    })
-    const editContactAddPhotoSaveButton = document.querySelector("#mobile-edit-contact-add-photo-insert-button");
-    editContactAddPhotoSaveButton.addEventListener("click", function() {
-        // editContactAddPhotoInputContainerElement.style.display = "none";
-        const editContactAddPhotoInputElement = document.querySelector("#mobile-edit-contact-add-photo");
-        console.log(editContactAddPhotoInputElement.files[0])
-        if (editContactAddPhotoInputElement.files[0] !== undefined) {
-            editContactAddPhotoButton.innerHTML = "Save Photo"
-            handleMobileEditContactImage()
-        }
-    }, false)
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact = await getUserContact(user_id, contact_id);
 
-    requestAnimationFrame(() => {
-        const screenWidth = window.innerWidth;
-        const screenHeight = window.innerHeight;
-        const mobileEditContactHeaderElement = document.querySelector("#mobile-edit-contact-header-container");
-        const mobileEditContactHeaderElementHeight = mobileEditContactHeaderElement.clientHeight;
-        const mobileEditContactImageCircleElement = document.querySelector("#mobile-edit-contact-image-circle");
-        const mobileEditContactFavoriteSquareElement = document.querySelector("#mobile-edit-contact-favorite-square")
-        const newWidth = (80 / 100) * mobileEditContactHeaderElementHeight
-        const newWidthStr = newWidth.toString() + "px"
+    const editContactBirthdayElement = document.querySelector("#edit-contact-birthday");
 
-        mobileEditContactImageCircleElement.style.width = newWidthStr
-        mobileEditContactFavoriteSquareElement.style.width = newWidthStr
+    const editContactBirthdayObj = {
+        firstname: contact.firstname,
+        lastname: contact.lastname,
+        gender: contact.gender,
+        birthday: editContactBirthdayElement.value,
+        organization: contact.organization,
+        role: contact.organization_role,
+        favorite: contact.favorite,
+        notes: contact.notes
+    };
 
-        const mobileEditContactAddPhotoButtonContainerMarginLeft = mobileEditContactImageCircleElement.clientWidth + 5;
-        const  mobileEditContactAddPhotoButtonContainerMarginLeftStr =  mobileEditContactAddPhotoButtonContainerMarginLeft.toString() + "px"
-        const mobileEditContactAddPhotoButtonContainer = document.querySelector("#mobile-edit-contact-add-photo-button-container")
-        // mobileEditContactAddPhotoButtonContainer.style.marginLeft = mobileEditContactAddPhotoButtonContainerMarginLeftStr;
-    });
-
-    const editContactFirstNameElement = document.querySelector("#mobile-edit-contact-firstname");
-    const editContactLastNameElement = document.querySelector("#mobile-edit-contact-lastname");
-    const editContactGenderElement = document.querySelector("#mobile-edit-contact-gender")
-    const editContactBirthdayElement = document.querySelector("#mobile-edit-contact-birthday");
-    const editContactEmailAddressElement = document.querySelector("#mobile-edit-contact-emailaddress");
-    const editContactPhoneNumberElement = document.querySelector("#mobile-edit-contact-phonenumber");
-    const editContactAddressElement = document.querySelector("#mobile-edit-contact-address");
-    const editContactOrganizationElement = document.querySelector("#mobile-edit-contact-organization");
-    const editContactRoleElement = document.querySelector("#mobile-edit-contact-role");
-    const editContactSocialMediaElement = document.querySelector("#mobile-edit-contact-social-media");
-    const editContactNotesElement = document.querySelector("#mobile-edit-contact-notes");
-    editContactNotesElement.style.fontFamily = "sans-serif"
-
-    // const newContactPhoneNumberElement = document.querySelector("#new-contact-phonenumber");
-    // const phonenumber = newContactPhoneNumberElement.value
-    // console.log(phonenumber)
-    editContactPhoneNumberElement.addEventListener("keydown", disableNonNumericKeys)
-    editContactPhoneNumberElement.addEventListener("blur", function() {
-        formatPhoneNumberForData(editContactPhoneNumberElement)
-    });
-    editContactPhoneNumberElement.addEventListener("focus", function() {
-        resetPhoneNumberFormatOnFocus(editContactPhoneNumberElement)
-    });
-    
-    editContactFirstNameElement.value = contact.firstname;
-    editContactLastNameElement.value = contact.lastname;
-    editContactGenderElement.value = contact.gender;
-    editContactBirthdayElement.value = contact.birthday;
-    editContactEmailAddressElement.value = contact.emailaddress;
-    editContactPhoneNumberElement.value = contact.phonenumber;
-    editContactAddressElement.value = contact.homeaddress;
-    editContactOrganizationElement.value = contact.organization;
-    editContactRoleElement.value = contact.organization_role;
-    editContactSocialMediaElement.value = contact.social_media;
-    editContactNotesElement.value = contact.notes;
-    editContactNotesElement.style.fontFamily = "sans-serif";
-
-    const selectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
-    const genderOpitonsData = [
-        { text: "None", value: "None"},
-        { text: "Female", value: "Female" },
-        { text: "Male", value: "Male" }
-      ];
-
-      const newContactGenderElement = document.querySelector("#mobile-edit-contact-gender")
-      for (let i = 0; i < genderOpitonsData.length; i++) {
-        const option = document.createElement("option");
-        // genderOpitonsData[0].style.borderBottom = "1px solid gray"
-        option.text = genderOpitonsData[i].text;
-        option.value = genderOpitonsData[i].value;
-
-        if (option.text === contact.gender) {
-            option.setAttribute("selected", true)
-        }
-
-        selectGenderElement.appendChild(option);
-      }
-
-      const editContactGenderInputElement = document.querySelector("#mobile-edit-contact-gender");
-      selectGenderElement.addEventListener('click', function(event) {
-        const selectedOptionValue = event.target.value;
-        const selectedOptionText = event.target.options[event.target.selectedIndex].text;
-        editContactGenderInputElement.value = selectedOptionText;
-        // editContactGenderInputElement.style.display = "block"
-        // selectGenderElement.style.display = "none"
-      
-        // Perform actions based on the selected option
-        console.log('Selected option value:', selectedOptionValue);
-        console.log('Selected option text:', selectedOptionText);
-        const enterCustomGenderInputElement = document.querySelector("#mobile-enter-custom-gender")
-      });
-
-      editContactGenderInputElement.addEventListener("click", function() {
-        editContactGenderInputElement.style.display = "none"
-        selectGenderElement.style.display = "block";
-      });
-
-    //   selectGenderElement.addEventListener("blur", function() {
-    //     editContactGenderInputElement.style.display = "block";
-    //     selectGenderElement.style.display = "none";
-    //   })
-
-    const editContactButton = document.querySelector("#mobile-edit-contact-button");
-    editContactButton.addEventListener("click", mobileUpdateContact, false);
-
-    const deleteContactButton = document.querySelector("#mobile-delete-contact-button");
-    deleteContactButton.addEventListener("click", deleteContact, false);
-
-    // document.body.style.overflow = "hidden"
+    return editContactBirthdayObj;   
 };
 
 async function handleEditContactEmailLabelInput() {
@@ -8213,7 +8215,7 @@ async function handleEditContactEmailLabelInput() {
     };
 
     return newContactEmailLabelObj;
-}
+};
 
 async function handleAddNewContactEmailInput(event) {
     const allUsers = await getAllUsers();
@@ -8424,72 +8426,6 @@ async function handleEditContactPhoneNumberLabelInput() {
     return newContactPhoneNumberLabelObj
 };
 
-async function handleEditContactAddressLabelInput() {
-    const allUsers = await getAllUsers();
-    const sessionId = sessionStorage.getItem("user");
-    let matchingUser;
-    for (let i = 0; i < allUsers.length; i++) {
-        if (allUsers[i].session_id === sessionId) {
-            matchingUser = allUsers[i]
-        }
-    }
-    const user_id = matchingUser.user_id;
-    const url = window.location.href.toString()
-    const urlBeforeQuery = url.split('?')[0];
-    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
-    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
-    const contact = await getUserContact(user_id, contact_id);
-
-    const contactAddresses = await getAContactAddress(user_id, contact_id);
-
-    const selectEditContactAddressElement = document.querySelector("#select-edit-contact-address");
-    const selectedEditContactAddressOptionIndex = selectEditContactAddressElement.selectedIndex;
-    const selectedEditContactAddressOptionElement = selectEditContactAddressElement.options[selectedEditContactAddressOptionIndex];
-    const selectedEditContactAddressOptionElementId = selectedEditContactAddressOptionElement.getAttribute("id");
-    console.log(selectedEditContactAddressOptionElement)
-
-    const editContactAddressLabelCurrentValueElement = document.querySelector("#edit-contact-address-label-current-value");
-    editContactAddressLabelCurrentValueElement.value = selectEditContactAddressElement.value
-
-    const editContactAddressLabelSelect = document.querySelector("#edit-contact-address-label-select");
-    const editContactAddressLabelSelectInputSelectedIndex = editContactAddressLabelSelect.selectedIndex;
-    const editContactAddressLabelInputElement = document.querySelector("#edit-contact-address-label-input");
-    const editContactAddressLabelSecondInputElement = document.querySelector("#edit-contact-address-label-second-input");
-    let addressLabel = '';
-    // const createNewContactEmailInputElement = document.querySelector("#create-new-contact-email-input")
-    // const emailAddress = createNewContactEmailInputElement.value;
-
-    if (editContactAddressLabelSelectInputSelectedIndex !== -1 && editContactAddressLabelSelect.style.display !== "none") {
-        addressLabel = editContactAddressLabelSelect.options[editContactAddressLabelSelectInputSelectedIndex].text;
-    } else {
-        addressLabel = editContactAddressLabelSecondInputElement.value;
-    };
-
-    // console.log(selectedEditContactEmailOptionElementId)
-
-    let address;
-
-    for (let i = 0; i < contactAddresses.length; i++) {
-        // console.log(contactAddresses[i].emailid.toString())
-        // console.log(selectedEditContactEmailOptionElementId)
-        if (contactAddresses[i].addressid.toString() === selectedEditContactAddressOptionElementId) {
-            address = contactAddresses[i].address;
-        }
-    }
-
-    let newContactAddressLabelObj = {
-        userId: user_id,
-        contactId: contact_id,
-        addressId: selectedEditContactAddressOptionElementId,
-        addresslabel: addressLabel,
-        address: address
-    };
-
-    console.log(newContactAddressLabelObj)
-
-    return newContactAddressLabelObj
-};
-
 async function handleAddNewContactPhoneNumberInput(event) {
     const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
@@ -8636,6 +8572,72 @@ async function handleDeleteContactPhoneNumber() {
     return deleteContactPhoneNumberObj
 };
 
+async function handleEditContactAddressLabelInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+    const contact = await getUserContact(user_id, contact_id);
+
+    const contactAddresses = await getAContactAddress(user_id, contact_id);
+
+    const selectEditContactAddressElement = document.querySelector("#select-edit-contact-address");
+    const selectedEditContactAddressOptionIndex = selectEditContactAddressElement.selectedIndex;
+    const selectedEditContactAddressOptionElement = selectEditContactAddressElement.options[selectedEditContactAddressOptionIndex];
+    const selectedEditContactAddressOptionElementId = selectedEditContactAddressOptionElement.getAttribute("id");
+    console.log(selectedEditContactAddressOptionElement)
+
+    const editContactAddressLabelCurrentValueElement = document.querySelector("#edit-contact-address-label-current-value");
+    editContactAddressLabelCurrentValueElement.value = selectEditContactAddressElement.value
+
+    const editContactAddressLabelSelect = document.querySelector("#edit-contact-address-label-select");
+    const editContactAddressLabelSelectInputSelectedIndex = editContactAddressLabelSelect.selectedIndex;
+    const editContactAddressLabelInputElement = document.querySelector("#edit-contact-address-label-input");
+    const editContactAddressLabelSecondInputElement = document.querySelector("#edit-contact-address-label-second-input");
+    let addressLabel = '';
+    // const createNewContactEmailInputElement = document.querySelector("#create-new-contact-email-input")
+    // const emailAddress = createNewContactEmailInputElement.value;
+
+    if (editContactAddressLabelSelectInputSelectedIndex !== -1 && editContactAddressLabelSelect.style.display !== "none") {
+        addressLabel = editContactAddressLabelSelect.options[editContactAddressLabelSelectInputSelectedIndex].text;
+    } else {
+        addressLabel = editContactAddressLabelSecondInputElement.value;
+    };
+
+    // console.log(selectedEditContactEmailOptionElementId)
+
+    let address;
+
+    for (let i = 0; i < contactAddresses.length; i++) {
+        // console.log(contactAddresses[i].emailid.toString())
+        // console.log(selectedEditContactEmailOptionElementId)
+        if (contactAddresses[i].addressid.toString() === selectedEditContactAddressOptionElementId) {
+            address = contactAddresses[i].address;
+        }
+    }
+
+    let newContactAddressLabelObj = {
+        userId: user_id,
+        contactId: contact_id,
+        addressId: selectedEditContactAddressOptionElementId,
+        addresslabel: addressLabel,
+        address: address
+    };
+
+    console.log(newContactAddressLabelObj)
+
+    return newContactAddressLabelObj
+};
+
 async function handleAddNewContactAddressInput(event) {
     const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
@@ -8777,7 +8779,7 @@ async function handleDeleteContactAddress() {
     return deleteContactAddressObj
 };
 
-async function handleEditContactWebsiteLabelInput() {
+async function handleEditContactOrganizationInput() {
     const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
     let matchingUser;
@@ -8789,58 +8791,88 @@ async function handleEditContactWebsiteLabelInput() {
     const user_id = matchingUser.user_id;
     const url = window.location.href.toString()
     const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
     // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
-    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
     const contact = await getUserContact(user_id, contact_id);
 
-    const contactWebsites = await getAContactWebsite(user_id, contact_id);
+    const editContactOrganizationElement = document.querySelector("#edit-contact-organization");
 
-    const selectEditContactWebsiteElement = document.querySelector("#select-edit-contact-website");
-    const selectedEditContactWebsiteOptionIndex = selectEditContactWebsiteElement.selectedIndex;
-    const selectedEditContactWebsiteOptionElement = selectEditContactWebsiteElement.options[selectedEditContactWebsiteOptionIndex];
-    const selectedEditContactWebsiteOptionElementId = selectedEditContactWebsiteOptionElement.getAttribute("id");
-    console.log(selectedEditContactWebsiteOptionElement)
-
-    const editContactWebsiteLabelCurrentValueElement = document.querySelector("#edit-contact-website-label-current-value");
-    editContactWebsiteLabelCurrentValueElement.value = selectEditContactWebsiteElement.value
-
-    const editContactWebsiteLabelSelect = document.querySelector("#edit-contact-website-label-select");
-    const editContactWebsiteLabelSelectInputSelectedIndex = editContactWebsiteLabelSelect.selectedIndex;
-    const editContactWebsiteLabelInputElement = document.querySelector("#edit-contact-website-label-input");
-    const editContactWebsiteLabelSecondInputElement = document.querySelector("#edit-contact-website-label-second-input");
-    let websiteLabel = '';
-    // const createNewContactEmailInputElement = document.querySelector("#create-new-contact-email-input")
-    // const emailAddress = createNewContactEmailInputElement.value;
-
-    if (editContactWebsiteLabelSelectInputSelectedIndex !== -1 && editContactWebsiteLabelSelect.style.display !== "none") {
-        websiteLabel = editContactWebsiteLabelSelect.options[editContactWebsiteLabelSelectInputSelectedIndex].text;
-    } else {
-        websiteLabel = editContactWebsiteLabelSecondInputElement.value;
+    const editContactOrganizationObj = {
+        firstname: contact.firstname,
+        lastname: contact.lastname,
+        gender: contact.gender,
+        birthday: contact.birthday,
+        organization: editContactOrganizationElement.value,
+        role: contact.organization_role,
+        favorite: contact.favorite,
+        notes: contact.notes
     };
 
-    // console.log(selectedEditContactEmailOptionElementId)
+    return editContactOrganizationObj;   
+};
 
-    let website;
-
-    for (let i = 0; i < contactWebsites.length; i++) {
-        // console.log(contactWebsites[i].emailid.toString())
-        // console.log(selectedEditContactEmailOptionElementId)
-        if (contactWebsites[i].websiteid.toString() === selectedEditContactWebsiteOptionElementId) {
-            website = contactWebsites[i].website;
+async function handleEditContactOrganizationRoleInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
         }
     }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact = await getUserContact(user_id, contact_id);
 
-    let newContactWebsiteLabelObj = {
-        userId: user_id,
-        contactId: contact_id,
-        websiteId: selectedEditContactWebsiteOptionElementId,
-        websitelabel: websiteLabel,
-        website: website
+    const editContactOrganizationRoleElement = document.querySelector("#edit-contact-organization-role");
+
+    const editContactOrganizationRoleObj = {
+        firstname: contact.firstname,
+        lastname: contact.lastname,
+        gender: contact.gender,
+        birthday: contact.birthday,
+        organization: contact.organization,
+        role: editContactOrganizationRoleElement.value,
+        favorite: contact.favorite,
+        notes: contact.notes
     };
 
-    console.log(newContactWebsiteLabelObj)
+    return editContactOrganizationRoleObj;
+};
 
-    return newContactWebsiteLabelObj
+async function handleEditContactNotesInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact = await getUserContact(user_id, contact_id);
+
+    const editContactNotesElement = document.querySelector("#edit-contact-notes");
+
+    const editContactNotesRoleObj = {
+        firstname: contact.firstname,
+        lastname: contact.lastname,
+        gender: contact.gender,
+        birthday: contact.birthday,
+        organization: contact.organization,
+        role: contact.organization_role,
+        favorite: contact.favorite,
+        notes: editContactNotesElement.value
+    };
+
+    return editContactNotesRoleObj;  
 };
 
 async function handleAddNewContactWebsiteInput(event) {
@@ -8983,6 +9015,2442 @@ async function handleDeleteContactWebsite() {
     return deleteContactWebsiteObj
 };
 
+async function renderMobileEditContactContent() {
+const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    const contact = await getUserContact(user_id, contact_id);
+    //code above is correct
+
+    const addToFavoritesButton = document.querySelector("#add-to-favorites-button");
+
+    if (contact.favorite === true) {
+        addToFavoritesButton.innerHTML = "Remove favorite";
+        addToFavoritesButton.style.backgroundColor = "indianred";
+    };
+
+    // addToFavoritesButton.addEventListener("click", function() {
+    //     updateContactFavorite()
+    // }, false)
+
+    const editContactImage = document.querySelector("#mobile-edit-contact-image");
+    const editContactAddPhotoInputElement = document.querySelector("#mobile-edit-contact-add-photo");
+    const contactImage = await getAContactImage(user_id, contact_id);
+    const imageString = `data:${contactImage.contentType};base64,${contactImage.image}`;
+    editContactImage.setAttribute("src", imageString);
+    editContactImage.style.borderRadius = "50%";
+    
+    //code above is correct
+
+    const editContactAddPhotoButton = document.querySelector("#mobile-edit-contact-add-photo-button");
+    
+    const editContactRemovePhotoButton = document.querySelector("#mobile-edit-contact-remove-photo-button");
+    editContactRemovePhotoButton.addEventListener("click", function() {
+        // const editContactAddPhotoInputElement = document.querySelector("#mobile-edit-contact-add-photo")
+        console.log(contactImage.name)
+        const contactImageName = contactImage.name;
+        editContactAddPhotoInputElement.value = "";
+        if (contactImageName !== "user-2-svgrepo-com.svg" || imageString !== editContactImage.getAttribute("src")) {
+            editContactAddPhotoButton.innerHTML = "Save Photo";
+            editContactImage.setAttribute("src", "./images/user-2-svgrepo-com.svg");
+        }
+        if (contactImageName === "user-2-svgrepo-com.svg") {
+            editContactAddPhotoButton.innerHTML = "Change Photo";
+        }
+    });
+
+    if (contactImage !== null && contactImage !== undefined) {
+        editContactAddPhotoButton.innerHTML = "Change Photo";
+    };
+
+    editContactAddPhotoButton.formAction = `${window.currentUrl}`
+    editContactAddPhotoButton.addEventListener("click", function(event) {
+        //event.preventDefault()
+        if (editContactAddPhotoButton.innerHTML === "Save Photo") {
+            mobilePutContactImage()
+        }
+    });
+
+    const editContactAddPhotoInputContainerElement = document.querySelector("#mobile-edit-contact-add-photo-input-container")
+    editContactAddPhotoButton.addEventListener("click", function() {
+        console.log("edit photo")
+        if (editContactAddPhotoButton.innerHTML !== "Save Photo") {
+            editContactAddPhotoInputContainerElement.style.display = "flex";
+        }
+    });
+    
+    //code above is correct
+
+    const closeEditContactAddPhotoIcon = document.querySelector("#mobile-close-edit-contact-add-photo-icon");
+    closeEditContactAddPhotoIcon.addEventListener("click", function(event) {
+        // window.location.reload()
+        editContactImage.setAttribute("src", imageString);
+        const editContactAddPhotoInputElement = document.querySelector("#mobile-edit-contact-add-photo");
+        editContactAddPhotoInputElement.value = "";
+        const editContactAddPhotoInputContainerElement = document.querySelector("#mobile-edit-contact-add-photo-input-container")
+        editContactAddPhotoInputContainerElement.style.display = "none";
+        editContactAddPhotoButton.innerHTML = "Change Photo";
+    });
+    const editContactAddPhotoSaveButton = document.querySelector("#mobile-edit-contact-add-photo-insert-button");
+    editContactAddPhotoSaveButton.addEventListener("click", function() {
+        // editContactAddPhotoInputContainerElement.style.display = "none";
+        const editContactAddPhotoInputElement = document.querySelector("#mobile-edit-contact-add-photo");
+        console.log(editContactAddPhotoInputElement.files[0]);
+
+        const editContactImageElementCurrentImage = editContactImage.getAttribute("src")
+
+        if (editContactImage.getAttribute("src") === "./images/user-2-svgrepo-com.svg" || editContactAddPhotoInputElement.files[0] !== undefined) {
+            editContactAddPhotoButton.innerHTML = "Save Photo"
+            // handleEditContactUploadImageInput()
+            handleMobileEditContactImage()
+        } else {
+            alert("Please choose an image before inserting.")
+        }
+    }, false)
+
+    const editContactFirstNameElement = document.querySelector("#mobile-edit-contact-firstname");
+    const editContactLastNameElement = document.querySelector("#mobile-edit-contact-lastname");
+    const editContactGenderElement = document.querySelector("#mobile-edit-contact-gender")
+    const editContactBirthdayElement = document.querySelector("#mobile-edit-contact-birthday");
+    const editContactEmailAddressElement = document.querySelector("#mobile-edit-contact-emailaddress");
+    const editContactPhoneNumberElement = document.querySelector("#mobile-edit-contact-phonenumber");
+    const editContactAddressElement = document.querySelector("#mobile-edit-contact-address");
+    const editContactOrganizationElement = document.querySelector("#mobile-edit-contact-organization");
+    const editContactRoleElement = document.querySelector("#mobile-edit-contact-organization-role");
+    const editContactSocialMediaElement = document.querySelector("#mobile-edit-contact-social-media");
+    const editContactNotesElement = document.querySelector("#mobile-edit-contact-notes");
+    editContactNotesElement.style.fontFamily = "sans-serif";;
+
+    //code above is correct
+
+    //focus codes
+    editContactFirstNameElement.addEventListener("focus", async function() {
+        const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id);
+        const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+        const contactAddresses = await getAContactAddress(user_id, contact_id);
+        const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+        const contactFirstName = contact.firstname;
+        const contactLastName = contact.lastname;
+        const contactGender = contact.gender;
+        const contactBirthday = contact.birthday;
+        const contactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+        const contactEmailSelectElementSelectedIndex = contactEmailSelectElement.selectedIndex;
+        const contactEmailSelectedOptionElement = contactEmailSelectElement.options[contactEmailSelectElementSelectedIndex]
+        const contactEmailSelectedIndexId = Number(contactEmailSelectedOptionElement.getAttribute("id"))
+        let selectedEmail;
+        for (let i = 0; i < contactEmailAddress.length; i++) {
+            if (contactEmailAddress[i].emailid === contactEmailSelectedIndexId) {
+                selectedEmail = contactEmailAddress[i].emailaddress;
+            }
+        };
+        const contactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const contactPhoneNumberSelectElementSelectedIndex = contactPhoneNumberSelectElement.selectedIndex;
+        const contactPhoneNumberSelectedOptionElement = contactPhoneNumberSelectElement.options[contactPhoneNumberSelectElementSelectedIndex];
+        const contactPhoneNumberSelectedIndexId = Number(contactPhoneNumberSelectedOptionElement.getAttribute("id"));
+        let selectedPhoneNumber;
+        for (let i = 0; i < contactPhoneNumbers.length; i++) {
+            if (contactPhoneNumbers[i].phonenumberid === contactPhoneNumberSelectedIndexId) {
+                selectedPhoneNumber = contactPhoneNumbers[i].phonenumber
+            }
+        };
+        const contactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+        const contactAddressSelectElementSelectedIndex = contactAddressSelectElement.selectedIndex;
+        const contactAddressSelectedOptionElement = contactAddressSelectElement.options[contactAddressSelectElementSelectedIndex];
+        const contactAddressSelectedIndexId = Number(contactAddressSelectedOptionElement.getAttribute("id"));
+        let selectedAddress;
+        for (let i = 0; i < contactAddresses.length; i++) {
+            if (contactAddresses[i].addressid === contactAddressSelectedIndexId) {
+                selectedAddress = contactAddresses[i].address;
+            }
+        }
+        const contactOrganization = contact.organization;
+        const contactOrganizationRole = contact.organization_role;
+        const contactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+        const contactWebsitesSelectedIndex = contactWebsiteSelectElement.selectedIndex;
+        const contactWebsitesSelectedOptionElement = contactWebsiteSelectElement.options[contactWebsitesSelectedIndex]
+        const contactWebsitesSelectedIndexId = Number(contactWebsitesSelectedOptionElement.getAttribute("id"));
+        let selectedWebsite;
+        for (let i = 0; i < contactWebsites.length; i++) {
+            // console.log(contactWebsites[i].websiteid)
+            // console.log(contactWebsitesSelectedIndexId)
+            if (contactWebsites[i].websiteid === contactWebsitesSelectedIndexId) {
+                selectedWebsite = contactWebsites[i].website
+            }
+        }
+        const contactNotes = contact.notes;
+        const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+        editContactSelectGenderElement.style.display = "none";
+        editContactGenderElement.style.display = "block";
+
+        editContactLastNameElement.value = contactLastName;
+        editContactGenderElement.value = contactGender;
+        editContactBirthdayElement.value = contactBirthday;
+        editContactEmailAddressElement.value = selectedEmail;
+        editContactPhoneNumberElement.value = "";
+        editContactPhoneNumberElement.value = selectedPhoneNumber;
+        editContactAddressElement.value = selectedAddress;
+        editContactOrganizationElement.value = contactOrganization;
+        editContactRoleElement.value = contactOrganizationRole;
+        editContactSocialMediaElement.value = selectedWebsite;
+        editContactNotesElement.value = contactNotes;
+
+    // if (editContactFirstNameElement.value === "undefined") {
+    //     editContactFirstNameElement.value = ""
+    // }
+    if (editContactLastNameElement.value === "undefined") {
+        editContactLastNameElement.value = ""
+    }
+    if (editContactGenderElement.value === "undefined") {
+        editContactGenderElement.value = ""
+    }
+    if (editContactBirthdayElement.value === "undefined") {
+        editContactBirthdayElement.value = ""
+    }
+    if (editContactEmailAddressElement.value === "undefined") {
+        editContactEmailAddressElement.value = ""
+    }
+    if (editContactPhoneNumberElement.value === "undefined") {
+        editContactPhoneNumberElement.value = ""
+    }
+    if (editContactAddressElement.value === "undefined") {
+        editContactAddressElement.value = ""
+    }
+    if (editContactOrganizationElement.value === "undefined") {
+        editContactOrganizationElement.value = ""
+    }
+    if (editContactRoleElement.value === "undefined") {
+        editContactRoleElement.value = ""
+    }
+    if (editContactSocialMediaElement.value === "undefined") {
+        editContactSocialMediaElement.value = ""
+    }
+    if (editContactNotesElement.value === "undefined") {
+        editContactNotesElement.value = ""
+    }
+    });
+
+    editContactLastNameElement.addEventListener("focus", async function() {
+        const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id);
+        const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+        const contactAddresses = await getAContactAddress(user_id, contact_id);
+        const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+        const contactFirstName = contact.firstname;
+        const contactLastName = contact.lastname;
+        const contactGender = contact.gender;
+        const contactBirthday = contact.birthday;
+        const contactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+        const contactEmailSelectElementSelectedIndex = contactEmailSelectElement.selectedIndex;
+        const contactEmailSelectedOptionElement = contactEmailSelectElement.options[contactEmailSelectElementSelectedIndex]
+        const contactEmailSelectedIndexId = Number(contactEmailSelectedOptionElement.getAttribute("id"))
+        let selectedEmail;
+        for (let i = 0; i < contactEmailAddress.length; i++) {
+            if (contactEmailAddress[i].emailid === contactEmailSelectedIndexId) {
+                selectedEmail = contactEmailAddress[i].emailaddress;
+            }
+        };
+        const contactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const contactPhoneNumberSelectElementSelectedIndex = contactPhoneNumberSelectElement.selectedIndex;
+        const contactPhoneNumberSelectedOptionElement = contactPhoneNumberSelectElement.options[contactPhoneNumberSelectElementSelectedIndex];
+        const contactPhoneNumberSelectedIndexId = Number(contactPhoneNumberSelectedOptionElement.getAttribute("id"));
+        let selectedPhoneNumber;
+        for (let i = 0; i < contactPhoneNumbers.length; i++) {
+            if (contactPhoneNumbers[i].phonenumberid === contactPhoneNumberSelectedIndexId) {
+                selectedPhoneNumber = contactPhoneNumbers[i].phonenumber
+            }
+        };
+        const contactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+        const contactAddressSelectElementSelectedIndex = contactAddressSelectElement.selectedIndex;
+        const contactAddressSelectedOptionElement = contactAddressSelectElement.options[contactAddressSelectElementSelectedIndex];
+        const contactAddressSelectedIndexId = Number(contactAddressSelectedOptionElement.getAttribute("id"));
+        let selectedAddress;
+        for (let i = 0; i < contactAddresses.length; i++) {
+            if (contactAddresses[i].addressid === contactAddressSelectedIndexId) {
+                selectedAddress = contactAddresses[i].address;
+            }
+        }
+        const contactOrganization = contact.organization;
+        const contactOrganizationRole = contact.organization_role;
+        const contactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+        const contactWebsitesSelectedIndex = contactWebsiteSelectElement.selectedIndex;
+        const contactWebsitesSelectedOptionElement = contactWebsiteSelectElement.options[contactWebsitesSelectedIndex]
+        const contactWebsitesSelectedIndexId = Number(contactWebsitesSelectedOptionElement.getAttribute("id"));
+        let selectedWebsite;
+        for (let i = 0; i < contactWebsites.length; i++) {
+            // console.log(contactWebsites[i].websiteid)
+            // console.log(contactWebsitesSelectedIndexId)
+            if (contactWebsites[i].websiteid === contactWebsitesSelectedIndexId) {
+                selectedWebsite = contactWebsites[i].website
+            }
+        }
+        const contactNotes = contact.notes;
+        const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+        editContactSelectGenderElement.style.display = "none";
+        editContactGenderElement.style.display = "block";
+
+        editContactFirstNameElement.value = contactFirstName;
+        editContactGenderElement.value = contactGender;
+        editContactBirthdayElement.value = contactBirthday;
+        editContactEmailAddressElement.value = selectedEmail;
+        editContactPhoneNumberElement.value = "";
+        editContactPhoneNumberElement.value = selectedPhoneNumber;
+        editContactAddressElement.value = selectedAddress;
+        editContactOrganizationElement.value = contactOrganization;
+        editContactRoleElement.value = contactOrganizationRole;
+        editContactSocialMediaElement.value = selectedWebsite;
+        editContactNotesElement.value = contactNotes;
+
+    if (editContactFirstNameElement.value === "undefined") {
+        editContactFirstNameElement.value = ""
+    }
+    // if (editContactLastNameElement.value === "undefined") {
+    //     editContactLastNameElement.value = ""
+    // }
+    if (editContactGenderElement.value === "undefined") {
+        editContactGenderElement.value = ""
+    }
+    if (editContactBirthdayElement.value === "undefined") {
+        editContactBirthdayElement.value = ""
+    }
+    if (editContactEmailAddressElement.value === "undefined") {
+        editContactEmailAddressElement.value = ""
+    }
+    if (editContactPhoneNumberElement.value === "undefined") {
+        editContactPhoneNumberElement.value = ""
+    }
+    if (editContactAddressElement.value === "undefined") {
+        editContactAddressElement.value = ""
+    }
+    if (editContactOrganizationElement.value === "undefined") {
+        editContactOrganizationElement.value = ""
+    }
+    if (editContactRoleElement.value === "undefined") {
+        editContactRoleElement.value = ""
+    }
+    if (editContactSocialMediaElement.value === "undefined") {
+        editContactSocialMediaElement.value = ""
+    }
+    if (editContactNotesElement.value === "undefined") {
+        editContactNotesElement.value = ""
+    }
+    });
+
+    editContactGenderElement.addEventListener("focus", async function() {
+        const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id);
+        const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+        const contactAddresses = await getAContactAddress(user_id, contact_id);
+        const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+        const contactFirstName = contact.firstname;
+        const contactLastName = contact.lastname;
+        const contactGender = contact.gender;
+        const contactBirthday = contact.birthday;
+        const contactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+        const contactEmailSelectElementSelectedIndex = contactEmailSelectElement.selectedIndex;
+        const contactEmailSelectedOptionElement = contactEmailSelectElement.options[contactEmailSelectElementSelectedIndex]
+        const contactEmailSelectedIndexId = Number(contactEmailSelectedOptionElement.getAttribute("id"))
+        let selectedEmail;
+        for (let i = 0; i < contactEmailAddress.length; i++) {
+            if (contactEmailAddress[i].emailid === contactEmailSelectedIndexId) {
+                selectedEmail = contactEmailAddress[i].emailaddress;
+            }
+        };
+        const contactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const contactPhoneNumberSelectElementSelectedIndex = contactPhoneNumberSelectElement.selectedIndex;
+        const contactPhoneNumberSelectedOptionElement = contactPhoneNumberSelectElement.options[contactPhoneNumberSelectElementSelectedIndex];
+        const contactPhoneNumberSelectedIndexId = Number(contactPhoneNumberSelectedOptionElement.getAttribute("id"));
+        let selectedPhoneNumber;
+        for (let i = 0; i < contactPhoneNumbers.length; i++) {
+            if (contactPhoneNumbers[i].phonenumberid === contactPhoneNumberSelectedIndexId) {
+                selectedPhoneNumber = contactPhoneNumbers[i].phonenumber
+            }
+        };
+        const contactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+        const contactAddressSelectElementSelectedIndex = contactAddressSelectElement.selectedIndex;
+        const contactAddressSelectedOptionElement = contactAddressSelectElement.options[contactAddressSelectElementSelectedIndex];
+        const contactAddressSelectedIndexId = Number(contactAddressSelectedOptionElement.getAttribute("id"));
+        let selectedAddress;
+        for (let i = 0; i < contactAddresses.length; i++) {
+            if (contactAddresses[i].addressid === contactAddressSelectedIndexId) {
+                selectedAddress = contactAddresses[i].address;
+            }
+        }
+        const contactOrganization = contact.organization;
+        const contactOrganizationRole = contact.organization_role;
+        const contactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+        const contactWebsitesSelectedIndex = contactWebsiteSelectElement.selectedIndex;
+        const contactWebsitesSelectedOptionElement = contactWebsiteSelectElement.options[contactWebsitesSelectedIndex]
+        const contactWebsitesSelectedIndexId = Number(contactWebsitesSelectedOptionElement.getAttribute("id"));
+        let selectedWebsite;
+        for (let i = 0; i < contactWebsites.length; i++) {
+            // console.log(contactWebsites[i].websiteid)
+            // console.log(contactWebsitesSelectedIndexId)
+            if (contactWebsites[i].websiteid === contactWebsitesSelectedIndexId) {
+                selectedWebsite = contactWebsites[i].website
+            }
+        }
+        const contactNotes = contact.notes;
+        const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+        const editContactSelectGenderElementOptions = editContactSelectGenderElement.options;
+        const editContactSelectGenderElementOptionsHTMLArr = Array.from(editContactSelectGenderElementOptions);
+        console.log(editContactSelectGenderElementOptionsHTMLArr)
+        // let editContactSelectGenderElementCurrentContactValue;
+        for (let i = 0; i < editContactSelectGenderElementOptionsHTMLArr.length; i++) {
+            if (editContactSelectGenderElementOptionsHTMLArr[i].text === contactGender) {
+                // editContactSelectGenderElementCurrentContactValue = editContactSelectGenderElementOptionsHTMLArr[i].text;
+                editContactSelectGenderElementOptionsHTMLArr[i].selected = true;
+            }
+        }
+        // editContactSelectGenderElement.style.display = "none";
+        // editContactGenderElement.style.display = "block";
+
+        editContactFirstNameElement.value = contactFirstName;
+        editContactLastNameElement.value = contactLastName;
+        editContactBirthdayElement.value = contactBirthday;
+        editContactEmailAddressElement.value = selectedEmail;
+        editContactPhoneNumberElement.value = "";
+        editContactPhoneNumberElement.value = selectedPhoneNumber;
+        editContactAddressElement.value = selectedAddress;
+        editContactOrganizationElement.value = contactOrganization;
+        editContactRoleElement.value = contactOrganizationRole;
+        editContactSocialMediaElement.value = selectedWebsite;
+        editContactNotesElement.value = contactNotes;
+
+    if (editContactFirstNameElement.value === "undefined") {
+        editContactFirstNameElement.value = ""
+    }
+    if (editContactLastNameElement.value === "undefined") {
+        editContactLastNameElement.value = ""
+    }
+    // if (editContactGenderElement.value === "undefined") {
+    //     editContactGenderElement.value = ""
+    // }
+    if (editContactBirthdayElement.value === "undefined") {
+        editContactBirthdayElement.value = ""
+    }
+    if (editContactEmailAddressElement.value === "undefined") {
+        editContactEmailAddressElement.value = ""
+    }
+    if (editContactPhoneNumberElement.value === "undefined") {
+        editContactPhoneNumberElement.value = ""
+    }
+    if (editContactAddressElement.value === "undefined") {
+        editContactAddressElement.value = ""
+    }
+    if (editContactOrganizationElement.value === "undefined") {
+        editContactOrganizationElement.value = ""
+    }
+    if (editContactRoleElement.value === "undefined") {
+        editContactRoleElement.value = ""
+    }
+    if (editContactSocialMediaElement.value === "undefined") {
+        editContactSocialMediaElement.value = ""
+    }
+    if (editContactNotesElement.value === "undefined") {
+        editContactNotesElement.value = ""
+    }
+    });
+
+    editContactBirthdayElement.addEventListener("focus", async function() {
+        const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id);
+        const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+        const contactAddresses = await getAContactAddress(user_id, contact_id);
+        const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+        const contactFirstName = contact.firstname;
+        const contactLastName = contact.lastname;
+        const contactGender = contact.gender;
+        const contactBirthday = contact.birthday;
+        const contactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+        const contactEmailSelectElementSelectedIndex = contactEmailSelectElement.selectedIndex;
+        const contactEmailSelectedOptionElement = contactEmailSelectElement.options[contactEmailSelectElementSelectedIndex]
+        const contactEmailSelectedIndexId = Number(contactEmailSelectedOptionElement.getAttribute("id"))
+        let selectedEmail;
+        for (let i = 0; i < contactEmailAddress.length; i++) {
+            if (contactEmailAddress[i].emailid === contactEmailSelectedIndexId) {
+                selectedEmail = contactEmailAddress[i].emailaddress;
+            }
+        };
+        const contactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const contactPhoneNumberSelectElementSelectedIndex = contactPhoneNumberSelectElement.selectedIndex;
+        const contactPhoneNumberSelectedOptionElement = contactPhoneNumberSelectElement.options[contactPhoneNumberSelectElementSelectedIndex];
+        const contactPhoneNumberSelectedIndexId = Number(contactPhoneNumberSelectedOptionElement.getAttribute("id"));
+        let selectedPhoneNumber;
+        for (let i = 0; i < contactPhoneNumbers.length; i++) {
+            if (contactPhoneNumbers[i].phonenumberid === contactPhoneNumberSelectedIndexId) {
+                selectedPhoneNumber = contactPhoneNumbers[i].phonenumber
+            }
+        };
+        const contactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+        const contactAddressSelectElementSelectedIndex = contactAddressSelectElement.selectedIndex;
+        const contactAddressSelectedOptionElement = contactAddressSelectElement.options[contactAddressSelectElementSelectedIndex];
+        const contactAddressSelectedIndexId = Number(contactAddressSelectedOptionElement.getAttribute("id"));
+        let selectedAddress;
+        for (let i = 0; i < contactAddresses.length; i++) {
+            if (contactAddresses[i].addressid === contactAddressSelectedIndexId) {
+                selectedAddress = contactAddresses[i].address;
+            }
+        }
+        const contactOrganization = contact.organization;
+        const contactOrganizationRole = contact.organization_role;
+        const contactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+        const contactWebsitesSelectedIndex = contactWebsiteSelectElement.selectedIndex;
+        const contactWebsitesSelectedOptionElement = contactWebsiteSelectElement.options[contactWebsitesSelectedIndex]
+        const contactWebsitesSelectedIndexId = Number(contactWebsitesSelectedOptionElement.getAttribute("id"));
+        let selectedWebsite;
+        for (let i = 0; i < contactWebsites.length; i++) {
+            // console.log(contactWebsites[i].websiteid)
+            // console.log(contactWebsitesSelectedIndexId)
+            if (contactWebsites[i].websiteid === contactWebsitesSelectedIndexId) {
+                selectedWebsite = contactWebsites[i].website
+            }
+        }
+        const contactNotes = contact.notes;
+        const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+        editContactSelectGenderElement.style.display = "none";
+        editContactGenderElement.style.display = "block";
+
+        editContactFirstNameElement.value = contactFirstName;
+        editContactLastNameElement.value = contactLastName;
+        editContactGenderElement.value = contactGender;
+        editContactEmailAddressElement.value = selectedEmail;
+        editContactPhoneNumberElement.value = "";
+        editContactPhoneNumberElement.value = selectedPhoneNumber;
+        editContactAddressElement.value = selectedAddress;
+        editContactOrganizationElement.value = contactOrganization;
+        editContactRoleElement.value = contactOrganizationRole;
+        editContactSocialMediaElement.value = selectedWebsite;
+        editContactNotesElement.value = contactNotes;
+
+    if (editContactFirstNameElement.value === "undefined") {
+        editContactFirstNameElement.value = ""
+    }
+    if (editContactLastNameElement.value === "undefined") {
+        editContactLastNameElement.value = ""
+    }
+    if (editContactGenderElement.value === "undefined") {
+        editContactGenderElement.value = ""
+    }
+    // if (editContactBirthdayElement.value === "undefined") {
+    //     editContactBirthdayElement.value = ""
+    // }
+    if (editContactEmailAddressElement.value === "undefined") {
+        editContactEmailAddressElement.value = ""
+    }
+    if (editContactPhoneNumberElement.value === "undefined") {
+        editContactPhoneNumberElement.value = ""
+    }
+    if (editContactAddressElement.value === "undefined") {
+        editContactAddressElement.value = ""
+    }
+    if (editContactOrganizationElement.value === "undefined") {
+        editContactOrganizationElement.value = ""
+    }
+    if (editContactRoleElement.value === "undefined") {
+        editContactRoleElement.value = ""
+    }
+    if (editContactSocialMediaElement.value === "undefined") {
+        editContactSocialMediaElement.value = ""
+    }
+    if (editContactNotesElement.value === "undefined") {
+        editContactNotesElement.value = ""
+    }
+    });
+
+    editContactEmailAddressElement.addEventListener("focus", async function() {
+        const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id);
+        const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+        const contactAddresses = await getAContactAddress(user_id, contact_id);
+        const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+        const contactFirstName = contact.firstname;
+        const contactLastName = contact.lastname;
+        const contactGender = contact.gender;
+        const contactBirthday = contact.birthday;
+        const contactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+        const contactEmailSelectElementSelectedIndex = contactEmailSelectElement.selectedIndex;
+        const contactEmailSelectedOptionElement = contactEmailSelectElement.options[contactEmailSelectElementSelectedIndex]
+        const contactEmailSelectedIndexId = Number(contactEmailSelectedOptionElement.getAttribute("id"))
+        let selectedEmail;
+        for (let i = 0; i < contactEmailAddress.length; i++) {
+            if (contactEmailAddress[i].emailid === contactEmailSelectedIndexId) {
+                selectedEmail = contactEmailAddress[i].emailaddress;
+            }
+        };
+        const contactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const contactPhoneNumberSelectElementSelectedIndex = contactPhoneNumberSelectElement.selectedIndex;
+        const contactPhoneNumberSelectedOptionElement = contactPhoneNumberSelectElement.options[contactPhoneNumberSelectElementSelectedIndex];
+        const contactPhoneNumberSelectedIndexId = Number(contactPhoneNumberSelectedOptionElement.getAttribute("id"));
+        let selectedPhoneNumber;
+        for (let i = 0; i < contactPhoneNumbers.length; i++) {
+            if (contactPhoneNumbers[i].phonenumberid === contactPhoneNumberSelectedIndexId) {
+                selectedPhoneNumber = contactPhoneNumbers[i].phonenumber
+            }
+        };
+        const contactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+        const contactAddressSelectElementSelectedIndex = contactAddressSelectElement.selectedIndex;
+        const contactAddressSelectedOptionElement = contactAddressSelectElement.options[contactAddressSelectElementSelectedIndex];
+        const contactAddressSelectedIndexId = Number(contactAddressSelectedOptionElement.getAttribute("id"));
+        let selectedAddress;
+        for (let i = 0; i < contactAddresses.length; i++) {
+            if (contactAddresses[i].addressid === contactAddressSelectedIndexId) {
+                selectedAddress = contactAddresses[i].address;
+            }
+        }
+        const contactOrganization = contact.organization;
+        const contactOrganizationRole = contact.organization_role;
+        const contactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+        const contactWebsitesSelectedIndex = contactWebsiteSelectElement.selectedIndex;
+        const contactWebsitesSelectedOptionElement = contactWebsiteSelectElement.options[contactWebsitesSelectedIndex]
+        const contactWebsitesSelectedIndexId = Number(contactWebsitesSelectedOptionElement.getAttribute("id"));
+        let selectedWebsite;
+        for (let i = 0; i < contactWebsites.length; i++) {
+            // console.log(contactWebsites[i].websiteid)
+            // console.log(contactWebsitesSelectedIndexId)
+            if (contactWebsites[i].websiteid === contactWebsitesSelectedIndexId) {
+                selectedWebsite = contactWebsites[i].website
+            }
+        }
+        const contactNotes = contact.notes;
+        const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+        editContactSelectGenderElement.style.display = "none";
+        editContactGenderElement.style.display = "block";
+
+        editContactFirstNameElement.value = contactFirstName;
+        editContactLastNameElement.value = contactLastName;
+        editContactGenderElement.value = contactGender;
+        editContactBirthdayElement.value = contactBirthday;
+        editContactPhoneNumberElement.value = "";
+        editContactPhoneNumberElement.value = selectedPhoneNumber;
+        editContactAddressElement.value = selectedAddress;
+        editContactOrganizationElement.value = contactOrganization;
+        editContactRoleElement.value = contactOrganizationRole;
+        editContactSocialMediaElement.value = selectedWebsite;
+        editContactNotesElement.value = contactNotes;
+
+    if (editContactFirstNameElement.value === "undefined") {
+        editContactFirstNameElement.value = ""
+    }
+    if (editContactLastNameElement.value === "undefined") {
+        editContactLastNameElement.value = ""
+    }
+    if (editContactGenderElement.value === "undefined") {
+        editContactGenderElement.value = ""
+    }
+    if (editContactBirthdayElement.value === "undefined") {
+        editContactBirthdayElement.value = ""
+    }
+    // if (editContactEmailAddressElement.value === "undefined") {
+    //     editContactEmailAddressElement.value = ""
+    // }
+    if (editContactPhoneNumberElement.value === "undefined") {
+        editContactPhoneNumberElement.value = ""
+    }
+    if (editContactAddressElement.value === "undefined") {
+        editContactAddressElement.value = ""
+    }
+    if (editContactOrganizationElement.value === "undefined") {
+        editContactOrganizationElement.value = ""
+    }
+    if (editContactRoleElement.value === "undefined") {
+        editContactRoleElement.value = ""
+    }
+    if (editContactSocialMediaElement.value === "undefined") {
+        editContactSocialMediaElement.value = ""
+    }
+    if (editContactNotesElement.value === "undefined") {
+        editContactNotesElement.value = ""
+    }
+    });
+
+    editContactPhoneNumberElement.addEventListener("focus", async function() {
+        const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id);
+        const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+        const contactAddresses = await getAContactAddress(user_id, contact_id);
+        const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+        const contactFirstName = contact.firstname;
+        const contactLastName = contact.lastname;
+        const contactGender = contact.gender;
+        const contactBirthday = contact.birthday;
+        const contactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+        const contactEmailSelectElementSelectedIndex = contactEmailSelectElement.selectedIndex;
+        const contactEmailSelectedOptionElement = contactEmailSelectElement.options[contactEmailSelectElementSelectedIndex]
+        const contactEmailSelectedIndexId = Number(contactEmailSelectedOptionElement.getAttribute("id"))
+        let selectedEmail;
+        for (let i = 0; i < contactEmailAddress.length; i++) {
+            if (contactEmailAddress[i].emailid === contactEmailSelectedIndexId) {
+                selectedEmail = contactEmailAddress[i].emailaddress;
+            }
+        };
+        const contactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const contactPhoneNumberSelectElementSelectedIndex = contactPhoneNumberSelectElement.selectedIndex;
+        const contactPhoneNumberSelectedOptionElement = contactPhoneNumberSelectElement.options[contactPhoneNumberSelectElementSelectedIndex];
+        const contactPhoneNumberSelectedIndexId = Number(contactPhoneNumberSelectedOptionElement.getAttribute("id"));
+        let selectedPhoneNumber;
+        for (let i = 0; i < contactPhoneNumbers.length; i++) {
+            if (contactPhoneNumbers[i].phonenumberid === contactPhoneNumberSelectedIndexId) {
+                selectedPhoneNumber = contactPhoneNumbers[i].phonenumber
+            }
+        };
+        const contactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+        const contactAddressSelectElementSelectedIndex = contactAddressSelectElement.selectedIndex;
+        const contactAddressSelectedOptionElement = contactAddressSelectElement.options[contactAddressSelectElementSelectedIndex];
+        const contactAddressSelectedIndexId = Number(contactAddressSelectedOptionElement.getAttribute("id"));
+        let selectedAddress;
+        for (let i = 0; i < contactAddresses.length; i++) {
+            if (contactAddresses[i].addressid === contactAddressSelectedIndexId) {
+                selectedAddress = contactAddresses[i].address;
+            }
+        }
+        const contactOrganization = contact.organization;
+        const contactOrganizationRole = contact.organization_role;
+        const contactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+        const contactWebsitesSelectedIndex = contactWebsiteSelectElement.selectedIndex;
+        const contactWebsitesSelectedOptionElement = contactWebsiteSelectElement.options[contactWebsitesSelectedIndex]
+        const contactWebsitesSelectedIndexId = Number(contactWebsitesSelectedOptionElement.getAttribute("id"));
+        let selectedWebsite;
+        for (let i = 0; i < contactWebsites.length; i++) {
+            // console.log(contactWebsites[i].websiteid)
+            // console.log(contactWebsitesSelectedIndexId)
+            if (contactWebsites[i].websiteid === contactWebsitesSelectedIndexId) {
+                selectedWebsite = contactWebsites[i].website
+            }
+        }
+        const contactNotes = contact.notes;
+        const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+        editContactSelectGenderElement.style.display = "none";
+        editContactGenderElement.style.display = "block";
+
+        editContactFirstNameElement.value = contactFirstName;
+        editContactLastNameElement.value = contactLastName;
+        editContactGenderElement.value = contactGender;
+        editContactBirthdayElement.value = contactBirthday;
+        editContactEmailAddressElement.value = selectedEmail;
+        editContactAddressElement.value = selectedAddress;
+        editContactOrganizationElement.value = contactOrganization;
+        editContactRoleElement.value = contactOrganizationRole;
+        editContactSocialMediaElement.value = selectedWebsite;
+        editContactNotesElement.value = contactNotes;
+
+    if (editContactFirstNameElement.value === "undefined") {
+        editContactFirstNameElement.value = ""
+    }
+    if (editContactLastNameElement.value === "undefined") {
+        editContactLastNameElement.value = ""
+    }
+    if (editContactGenderElement.value === "undefined") {
+        editContactGenderElement.value = ""
+    }
+    if (editContactBirthdayElement.value === "undefined") {
+        editContactBirthdayElement.value = ""
+    }
+    if (editContactEmailAddressElement.value === "undefined") {
+        editContactEmailAddressElement.value = ""
+    }
+    // if (editContactPhoneNumberElement.value === "undefined") {
+    //     editContactPhoneNumberElement.value = ""
+    // }
+    if (editContactAddressElement.value === "undefined") {
+        editContactAddressElement.value = ""
+    }
+    if (editContactOrganizationElement.value === "undefined") {
+        editContactOrganizationElement.value = ""
+    }
+    if (editContactRoleElement.value === "undefined") {
+        editContactRoleElement.value = ""
+    }
+    if (editContactSocialMediaElement.value === "undefined") {
+        editContactSocialMediaElement.value = ""
+    }
+    if (editContactNotesElement.value === "undefined") {
+        editContactNotesElement.value = ""
+    }
+    });
+
+    editContactAddressElement.addEventListener("focus", async function() {
+        const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id);
+        const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+        const contactAddresses = await getAContactAddress(user_id, contact_id);
+        const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+        const contactFirstName = contact.firstname;
+        const contactLastName = contact.lastname;
+        const contactGender = contact.gender;
+        const contactBirthday = contact.birthday;
+        const contactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+        const contactEmailSelectElementSelectedIndex = contactEmailSelectElement.selectedIndex;
+        const contactEmailSelectedOptionElement = contactEmailSelectElement.options[contactEmailSelectElementSelectedIndex]
+        const contactEmailSelectedIndexId = Number(contactEmailSelectedOptionElement.getAttribute("id"))
+        let selectedEmail;
+        for (let i = 0; i < contactEmailAddress.length; i++) {
+            if (contactEmailAddress[i].emailid === contactEmailSelectedIndexId) {
+                selectedEmail = contactEmailAddress[i].emailaddress;
+            }
+        };
+        const contactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const contactPhoneNumberSelectElementSelectedIndex = contactPhoneNumberSelectElement.selectedIndex;
+        const contactPhoneNumberSelectedOptionElement = contactPhoneNumberSelectElement.options[contactPhoneNumberSelectElementSelectedIndex];
+        const contactPhoneNumberSelectedIndexId = Number(contactPhoneNumberSelectedOptionElement.getAttribute("id"));
+        let selectedPhoneNumber;
+        for (let i = 0; i < contactPhoneNumbers.length; i++) {
+            if (contactPhoneNumbers[i].phonenumberid === contactPhoneNumberSelectedIndexId) {
+                selectedPhoneNumber = contactPhoneNumbers[i].phonenumber
+            }
+        };
+        const contactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+        const contactAddressSelectElementSelectedIndex = contactAddressSelectElement.selectedIndex;
+        const contactAddressSelectedOptionElement = contactAddressSelectElement.options[contactAddressSelectElementSelectedIndex];
+        const contactAddressSelectedIndexId = Number(contactAddressSelectedOptionElement.getAttribute("id"));
+        let selectedAddress;
+        for (let i = 0; i < contactAddresses.length; i++) {
+            if (contactAddresses[i].addressid === contactAddressSelectedIndexId) {
+                selectedAddress = contactAddresses[i].address;
+            }
+        }
+        const contactOrganization = contact.organization;
+        const contactOrganizationRole = contact.organization_role;
+        const contactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+        const contactWebsitesSelectedIndex = contactWebsiteSelectElement.selectedIndex;
+        const contactWebsitesSelectedOptionElement = contactWebsiteSelectElement.options[contactWebsitesSelectedIndex]
+        const contactWebsitesSelectedIndexId = Number(contactWebsitesSelectedOptionElement.getAttribute("id"));
+        let selectedWebsite;
+        for (let i = 0; i < contactWebsites.length; i++) {
+            // console.log(contactWebsites[i].websiteid)
+            // console.log(contactWebsitesSelectedIndexId)
+            if (contactWebsites[i].websiteid === contactWebsitesSelectedIndexId) {
+                selectedWebsite = contactWebsites[i].website
+            }
+        }
+        const contactNotes = contact.notes;
+        const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+        editContactSelectGenderElement.style.display = "none";
+        editContactGenderElement.style.display = "block";
+
+        editContactFirstNameElement.value = contactFirstName;
+        editContactLastNameElement.value = contactLastName;
+        editContactGenderElement.value = contactGender;
+        editContactBirthdayElement.value = contactBirthday;
+        editContactEmailAddressElement.value = selectedEmail;
+        editContactPhoneNumberElement.value = "";
+        editContactPhoneNumberElement.value = selectedPhoneNumber;
+        editContactOrganizationElement.value = contactOrganization;
+        editContactRoleElement.value = contactOrganizationRole;
+        editContactSocialMediaElement.value = selectedWebsite;
+        editContactNotesElement.value = contactNotes;
+
+    if (editContactFirstNameElement.value === "undefined") {
+        editContactFirstNameElement.value = ""
+    }
+    if (editContactLastNameElement.value === "undefined") {
+        editContactLastNameElement.value = ""
+    }
+    if (editContactGenderElement.value === "undefined") {
+        editContactGenderElement.value = ""
+    }
+    if (editContactBirthdayElement.value === "undefined") {
+        editContactBirthdayElement.value = ""
+    }
+    if (editContactEmailAddressElement.value === "undefined") {
+        editContactEmailAddressElement.value = ""
+    }
+    if (editContactPhoneNumberElement.value === "undefined") {
+        editContactPhoneNumberElement.value = ""
+    }
+    // if (editContactAddressElement.value === "undefined") {
+    //     editContactAddressElement.value = ""
+    // }
+    if (editContactOrganizationElement.value === "undefined") {
+        editContactOrganizationElement.value = ""
+    }
+    if (editContactRoleElement.value === "undefined") {
+        editContactRoleElement.value = ""
+    }
+    if (editContactSocialMediaElement.value === "undefined") {
+        editContactSocialMediaElement.value = ""
+    }
+    if (editContactNotesElement.value === "undefined") {
+        editContactNotesElement.value = ""
+    }
+    });
+
+    editContactOrganizationElement.addEventListener("focus", async function() {
+        const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id);
+        const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+        const contactAddresses = await getAContactAddress(user_id, contact_id);
+        const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+        const contactFirstName = contact.firstname;
+        const contactLastName = contact.lastname;
+        const contactGender = contact.gender;
+        const contactBirthday = contact.birthday;
+        const contactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+        const contactEmailSelectElementSelectedIndex = contactEmailSelectElement.selectedIndex;
+        const contactEmailSelectedOptionElement = contactEmailSelectElement.options[contactEmailSelectElementSelectedIndex]
+        const contactEmailSelectedIndexId = Number(contactEmailSelectedOptionElement.getAttribute("id"))
+        let selectedEmail;
+        for (let i = 0; i < contactEmailAddress.length; i++) {
+            if (contactEmailAddress[i].emailid === contactEmailSelectedIndexId) {
+                selectedEmail = contactEmailAddress[i].emailaddress;
+            }
+        };
+        const contactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const contactPhoneNumberSelectElementSelectedIndex = contactPhoneNumberSelectElement.selectedIndex;
+        const contactPhoneNumberSelectedOptionElement = contactPhoneNumberSelectElement.options[contactPhoneNumberSelectElementSelectedIndex];
+        const contactPhoneNumberSelectedIndexId = Number(contactPhoneNumberSelectedOptionElement.getAttribute("id"));
+        let selectedPhoneNumber;
+        for (let i = 0; i < contactPhoneNumbers.length; i++) {
+            if (contactPhoneNumbers[i].phonenumberid === contactPhoneNumberSelectedIndexId) {
+                selectedPhoneNumber = contactPhoneNumbers[i].phonenumber
+            }
+        };
+        const contactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+        const contactAddressSelectElementSelectedIndex = contactAddressSelectElement.selectedIndex;
+        const contactAddressSelectedOptionElement = contactAddressSelectElement.options[contactAddressSelectElementSelectedIndex];
+        const contactAddressSelectedIndexId = Number(contactAddressSelectedOptionElement.getAttribute("id"));
+        let selectedAddress;
+        for (let i = 0; i < contactAddresses.length; i++) {
+            if (contactAddresses[i].addressid === contactAddressSelectedIndexId) {
+                selectedAddress = contactAddresses[i].address;
+            }
+        }
+        const contactOrganization = contact.organization;
+        const contactOrganizationRole = contact.organization_role;
+        const contactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+        const contactWebsitesSelectedIndex = contactWebsiteSelectElement.selectedIndex;
+        const contactWebsitesSelectedOptionElement = contactWebsiteSelectElement.options[contactWebsitesSelectedIndex]
+        const contactWebsitesSelectedIndexId = Number(contactWebsitesSelectedOptionElement.getAttribute("id"));
+        let selectedWebsite;
+        for (let i = 0; i < contactWebsites.length; i++) {
+            // console.log(contactWebsites[i].websiteid)
+            // console.log(contactWebsitesSelectedIndexId)
+            if (contactWebsites[i].websiteid === contactWebsitesSelectedIndexId) {
+                selectedWebsite = contactWebsites[i].website
+            }
+        }
+        const contactNotes = contact.notes;
+        const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+        editContactSelectGenderElement.style.display = "none";
+        editContactGenderElement.style.display = "block";
+
+        editContactFirstNameElement.value = contactFirstName;
+        editContactLastNameElement.value = contactLastName;
+        editContactGenderElement.value = contactGender;
+        editContactBirthdayElement.value = contactBirthday;
+        editContactEmailAddressElement.value = selectedEmail;
+        editContactPhoneNumberElement.value = "";
+        editContactPhoneNumberElement.value = selectedPhoneNumber;
+        editContactAddressElement.value = selectedAddress;
+        editContactRoleElement.value = contactOrganizationRole;
+        editContactSocialMediaElement.value = selectedWebsite;
+        editContactNotesElement.value = contactNotes;
+
+    if (editContactFirstNameElement.value === "undefined") {
+        editContactFirstNameElement.value = ""
+    }
+    if (editContactLastNameElement.value === "undefined") {
+        editContactLastNameElement.value = ""
+    }
+    if (editContactGenderElement.value === "undefined") {
+        editContactGenderElement.value = ""
+    }
+    if (editContactBirthdayElement.value === "undefined") {
+        editContactBirthdayElement.value = ""
+    }
+    if (editContactEmailAddressElement.value === "undefined") {
+        editContactEmailAddressElement.value = ""
+    }
+    if (editContactPhoneNumberElement.value === "undefined") {
+        editContactPhoneNumberElement.value = ""
+    }
+    if (editContactAddressElement.value === "undefined") {
+        editContactAddressElement.value = ""
+    }
+    // if (editContactOrganizationElement.value === "undefined") {
+    //     editContactOrganizationElement.value = ""
+    // }
+    if (editContactRoleElement.value === "undefined") {
+        editContactRoleElement.value = ""
+    }
+    if (editContactSocialMediaElement.value === "undefined") {
+        editContactSocialMediaElement.value = ""
+    }
+    if (editContactNotesElement.value === "undefined") {
+        editContactNotesElement.value = ""
+    }
+    });
+
+    editContactRoleElement.addEventListener("focus", async function() {
+        const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id);
+        const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+        const contactAddresses = await getAContactAddress(user_id, contact_id);
+        const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+        const contactFirstName = contact.firstname;
+        const contactLastName = contact.lastname;
+        const contactGender = contact.gender;
+        const contactBirthday = contact.birthday;
+        const contactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+        const contactEmailSelectElementSelectedIndex = contactEmailSelectElement.selectedIndex;
+        const contactEmailSelectedOptionElement = contactEmailSelectElement.options[contactEmailSelectElementSelectedIndex]
+        const contactEmailSelectedIndexId = Number(contactEmailSelectedOptionElement.getAttribute("id"))
+        let selectedEmail;
+        for (let i = 0; i < contactEmailAddress.length; i++) {
+            if (contactEmailAddress[i].emailid === contactEmailSelectedIndexId) {
+                selectedEmail = contactEmailAddress[i].emailaddress;
+            }
+        };
+        const contactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const contactPhoneNumberSelectElementSelectedIndex = contactPhoneNumberSelectElement.selectedIndex;
+        const contactPhoneNumberSelectedOptionElement = contactPhoneNumberSelectElement.options[contactPhoneNumberSelectElementSelectedIndex];
+        const contactPhoneNumberSelectedIndexId = Number(contactPhoneNumberSelectedOptionElement.getAttribute("id"));
+        let selectedPhoneNumber;
+        for (let i = 0; i < contactPhoneNumbers.length; i++) {
+            if (contactPhoneNumbers[i].phonenumberid === contactPhoneNumberSelectedIndexId) {
+                selectedPhoneNumber = contactPhoneNumbers[i].phonenumber
+            }
+        };
+        const contactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+        const contactAddressSelectElementSelectedIndex = contactAddressSelectElement.selectedIndex;
+        const contactAddressSelectedOptionElement = contactAddressSelectElement.options[contactAddressSelectElementSelectedIndex];
+        const contactAddressSelectedIndexId = Number(contactAddressSelectedOptionElement.getAttribute("id"));
+        let selectedAddress;
+        for (let i = 0; i < contactAddresses.length; i++) {
+            if (contactAddresses[i].addressid === contactAddressSelectedIndexId) {
+                selectedAddress = contactAddresses[i].address;
+            }
+        }
+        const contactOrganization = contact.organization;
+        const contactOrganizationRole = contact.organization_role;
+        const contactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+        const contactWebsitesSelectedIndex = contactWebsiteSelectElement.selectedIndex;
+        const contactWebsitesSelectedOptionElement = contactWebsiteSelectElement.options[contactWebsitesSelectedIndex]
+        const contactWebsitesSelectedIndexId = Number(contactWebsitesSelectedOptionElement.getAttribute("id"));
+        let selectedWebsite;
+        for (let i = 0; i < contactWebsites.length; i++) {
+            // console.log(contactWebsites[i].websiteid)
+            // console.log(contactWebsitesSelectedIndexId)
+            if (contactWebsites[i].websiteid === contactWebsitesSelectedIndexId) {
+                selectedWebsite = contactWebsites[i].website
+            }
+        }
+        const contactNotes = contact.notes;
+        const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+        editContactSelectGenderElement.style.display = "none";
+        editContactGenderElement.style.display = "block";
+
+        editContactFirstNameElement.value = contactFirstName;
+        editContactLastNameElement.value = contactLastName;
+        editContactGenderElement.value = contactGender;
+        editContactBirthdayElement.value = contactBirthday;
+        editContactEmailAddressElement.value = selectedEmail;
+        editContactPhoneNumberElement.value = "";
+        editContactPhoneNumberElement.value = selectedPhoneNumber;
+        editContactAddressElement.value = selectedAddress;
+        editContactOrganizationElement.value = contactOrganization;
+        editContactSocialMediaElement.value = selectedWebsite;
+        editContactNotesElement.value = contactNotes;
+
+        if (editContactFirstNameElement.value === "undefined") {
+        editContactFirstNameElement.value = ""
+    }
+    if (editContactLastNameElement.value === "undefined") {
+        editContactLastNameElement.value = ""
+    }
+    if (editContactGenderElement.value === "undefined") {
+        editContactGenderElement.value = ""
+    }
+    if (editContactBirthdayElement.value === "undefined") {
+        editContactBirthdayElement.value = ""
+    }
+    if (editContactEmailAddressElement.value === "undefined") {
+        editContactEmailAddressElement.value = ""
+    }
+    if (editContactPhoneNumberElement.value === "undefined") {
+        editContactPhoneNumberElement.value = ""
+    }
+    if (editContactAddressElement.value === "undefined") {
+        editContactAddressElement.value = ""
+    }
+    if (editContactOrganizationElement.value === "undefined") {
+        editContactOrganizationElement.value = ""
+    }
+    // if (editContactRoleElement.value === "undefined") {
+    //     editContactRoleElement.value = ""
+    // }
+    if (editContactSocialMediaElement.value === "undefined") {
+        editContactSocialMediaElement.value = ""
+    }
+    if (editContactNotesElement.value === "undefined") {
+        editContactNotesElement.value = ""
+    }
+    });
+
+editContactSocialMediaElement.addEventListener("focus", async function() {
+        const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id);
+        const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+        const contactAddresses = await getAContactAddress(user_id, contact_id);
+        const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+        const contactFirstName = contact.firstname;
+        const contactLastName = contact.lastname;
+        const contactGender = contact.gender;
+        const contactBirthday = contact.birthday;
+        const contactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+        const contactEmailSelectElementSelectedIndex = contactEmailSelectElement.selectedIndex;
+        const contactEmailSelectedOptionElement = contactEmailSelectElement.options[contactEmailSelectElementSelectedIndex]
+        const contactEmailSelectedIndexId = Number(contactEmailSelectedOptionElement.getAttribute("id"))
+        let selectedEmail;
+        for (let i = 0; i < contactEmailAddress.length; i++) {
+            if (contactEmailAddress[i].emailid === contactEmailSelectedIndexId) {
+                selectedEmail = contactEmailAddress[i].emailaddress;
+            }
+        };
+        const contactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const contactPhoneNumberSelectElementSelectedIndex = contactPhoneNumberSelectElement.selectedIndex;
+        const contactPhoneNumberSelectedOptionElement = contactPhoneNumberSelectElement.options[contactPhoneNumberSelectElementSelectedIndex];
+        const contactPhoneNumberSelectedIndexId = Number(contactPhoneNumberSelectedOptionElement.getAttribute("id"));
+        let selectedPhoneNumber;
+        for (let i = 0; i < contactPhoneNumbers.length; i++) {
+            if (contactPhoneNumbers[i].phonenumberid === contactPhoneNumberSelectedIndexId) {
+                selectedPhoneNumber = contactPhoneNumbers[i].phonenumber
+            }
+        };
+        const contactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+        const contactAddressSelectElementSelectedIndex = contactAddressSelectElement.selectedIndex;
+        const contactAddressSelectedOptionElement = contactAddressSelectElement.options[contactAddressSelectElementSelectedIndex];
+        const contactAddressSelectedIndexId = Number(contactAddressSelectedOptionElement.getAttribute("id"));
+        let selectedAddress;
+        for (let i = 0; i < contactAddresses.length; i++) {
+            if (contactAddresses[i].addressid === contactAddressSelectedIndexId) {
+                selectedAddress = contactAddresses[i].address;
+            }
+        }
+        const contactOrganization = contact.organization;
+        const contactOrganizationRole = contact.organization_role;
+        const contactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+        const contactWebsitesSelectedIndex = contactWebsiteSelectElement.selectedIndex;
+        const contactWebsitesSelectedOptionElement = contactWebsiteSelectElement.options[contactWebsitesSelectedIndex]
+        const contactWebsitesSelectedIndexId = Number(contactWebsitesSelectedOptionElement.getAttribute("id"));
+        let selectedWebsite;
+        for (let i = 0; i < contactWebsites.length; i++) {
+            // console.log(contactWebsites[i].websiteid)
+            // console.log(contactWebsitesSelectedIndexId)
+            if (contactWebsites[i].websiteid === contactWebsitesSelectedIndexId) {
+                selectedWebsite = contactWebsites[i].website
+            }
+        }
+        const contactNotes = contact.notes;
+        const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+        editContactSelectGenderElement.style.display = "none";
+        editContactGenderElement.style.display = "block";
+
+        editContactFirstNameElement.value = contactFirstName;
+        editContactLastNameElement.value = contactLastName;
+        editContactGenderElement.value = contactGender;
+        editContactBirthdayElement.value = contactBirthday;
+        editContactEmailAddressElement.value = selectedEmail;
+        editContactPhoneNumberElement.value = "";
+        editContactPhoneNumberElement.value = selectedPhoneNumber;
+        editContactAddressElement.value = selectedAddress;
+        editContactOrganizationElement.value = contactOrganization;
+        editContactRoleElement.value = contactOrganizationRole;
+        editContactNotesElement.value = contactNotes;
+
+        if (editContactFirstNameElement.value === "undefined") {
+        editContactFirstNameElement.value = ""
+    }
+    if (editContactLastNameElement.value === "undefined") {
+        editContactLastNameElement.value = ""
+    }
+    if (editContactGenderElement.value === "undefined") {
+        editContactGenderElement.value = ""
+    }
+    if (editContactBirthdayElement.value === "undefined") {
+        editContactBirthdayElement.value = ""
+    }
+    if (editContactEmailAddressElement.value === "undefined") {
+        editContactEmailAddressElement.value = ""
+    }
+    if (editContactPhoneNumberElement.value === "undefined") {
+        editContactPhoneNumberElement.value = ""
+    }
+    if (editContactAddressElement.value === "undefined") {
+        editContactAddressElement.value = ""
+    }
+    if (editContactOrganizationElement.value === "undefined") {
+        editContactOrganizationElement.value = ""
+    }
+    if (editContactRoleElement.value === "undefined") {
+        editContactRoleElement.value = ""
+    }
+    // if (editContactSocialMediaElement.value === "undefined") {
+    //     editContactSocialMediaElement.value = ""
+    // }
+    if (editContactNotesElement.value === "undefined") {
+        editContactNotesElement.value = ""
+    }
+    });
+
+    editContactNotesElement.addEventListener("focus", async function() {
+        const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id);
+        const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+        const contactAddresses = await getAContactAddress(user_id, contact_id);
+        const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+        const contactFirstName = contact.firstname;
+        const contactLastName = contact.lastname;
+        const contactGender = contact.gender;
+        const contactBirthday = contact.birthday;
+        const contactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+        const contactEmailSelectElementSelectedIndex = contactEmailSelectElement.selectedIndex;
+        const contactEmailSelectedOptionElement = contactEmailSelectElement.options[contactEmailSelectElementSelectedIndex]
+        const contactEmailSelectedIndexId = Number(contactEmailSelectedOptionElement.getAttribute("id"))
+        let selectedEmail;
+        for (let i = 0; i < contactEmailAddress.length; i++) {
+            if (contactEmailAddress[i].emailid === contactEmailSelectedIndexId) {
+                selectedEmail = contactEmailAddress[i].emailaddress;
+            }
+        };
+        const contactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const contactPhoneNumberSelectElementSelectedIndex = contactPhoneNumberSelectElement.selectedIndex;
+        const contactPhoneNumberSelectedOptionElement = contactPhoneNumberSelectElement.options[contactPhoneNumberSelectElementSelectedIndex];
+        const contactPhoneNumberSelectedIndexId = Number(contactPhoneNumberSelectedOptionElement.getAttribute("id"));
+        let selectedPhoneNumber;
+        for (let i = 0; i < contactPhoneNumbers.length; i++) {
+            if (contactPhoneNumbers[i].phonenumberid === contactPhoneNumberSelectedIndexId) {
+                selectedPhoneNumber = contactPhoneNumbers[i].phonenumber
+            }
+        };
+        const contactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+        const contactAddressSelectElementSelectedIndex = contactAddressSelectElement.selectedIndex;
+        const contactAddressSelectedOptionElement = contactAddressSelectElement.options[contactAddressSelectElementSelectedIndex];
+        const contactAddressSelectedIndexId = Number(contactAddressSelectedOptionElement.getAttribute("id"));
+        let selectedAddress;
+        for (let i = 0; i < contactAddresses.length; i++) {
+            if (contactAddresses[i].addressid === contactAddressSelectedIndexId) {
+                selectedAddress = contactAddresses[i].address;
+            }
+        }
+        const contactOrganization = contact.organization;
+        const contactOrganizationRole = contact.organization_role;
+        const contactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+        const contactWebsitesSelectedIndex = contactWebsiteSelectElement.selectedIndex;
+        const contactWebsitesSelectedOptionElement = contactWebsiteSelectElement.options[contactWebsitesSelectedIndex]
+        const contactWebsitesSelectedIndexId = Number(contactWebsitesSelectedOptionElement.getAttribute("id"));
+        let selectedWebsite;
+        for (let i = 0; i < contactWebsites.length; i++) {
+            // console.log(contactWebsites[i].websiteid)
+            // console.log(contactWebsitesSelectedIndexId)
+            if (contactWebsites[i].websiteid === contactWebsitesSelectedIndexId) {
+                selectedWebsite = contactWebsites[i].website
+            }
+        }
+        const contactNotes = contact.notes;
+        const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+        editContactSelectGenderElement.style.display = "none";
+        editContactGenderElement.style.display = "block";
+
+        editContactFirstNameElement.value = contactFirstName;
+        editContactLastNameElement.value = contactLastName;
+        editContactGenderElement.value = contactGender;
+        editContactBirthdayElement.value = contactBirthday;
+        editContactEmailAddressElement.value = selectedEmail;
+        editContactPhoneNumberElement.value = "";
+        editContactPhoneNumberElement.value = selectedPhoneNumber;
+        editContactAddressElement.value = selectedAddress;
+        editContactOrganizationElement.value = contactOrganization;
+        editContactRoleElement.value = contactOrganizationRole;
+        editContactSocialMediaElement.value = selectedWebsite;
+
+        if (editContactFirstNameElement.value === "undefined") {
+        editContactFirstNameElement.value = ""
+    }
+    if (editContactLastNameElement.value === "undefined") {
+        editContactLastNameElement.value = ""
+    }
+    if (editContactGenderElement.value === "undefined") {
+        editContactGenderElement.value = ""
+    }
+    if (editContactBirthdayElement.value === "undefined") {
+        editContactBirthdayElement.value = ""
+    }
+    if (editContactEmailAddressElement.value === "undefined") {
+        editContactEmailAddressElement.value = ""
+    }
+    if (editContactPhoneNumberElement.value === "undefined") {
+        editContactPhoneNumberElement.value = ""
+    }
+    if (editContactAddressElement.value === "undefined") {
+        editContactAddressElement.value = ""
+    }
+    if (editContactOrganizationElement.value === "undefined") {
+        editContactOrganizationElement.value = ""
+    }
+    if (editContactRoleElement.value === "undefined") {
+        editContactRoleElement.value = ""
+    }
+    if (editContactSocialMediaElement.value === "undefined") {
+        editContactSocialMediaElement.value = ""
+    }
+    // if (editContactNotesElement.value === "undefined") {
+    //     editContactNotesElement.value = ""
+    // }
+    });
+    //end focus codes
+    //code above is correct
+
+    const updateContactFirstnameButton = document.querySelector("#mobile-update-contact-firstname-button");
+    updateContactFirstnameButton.addEventListener("click", function() {
+        mobileUpdateContactFirstName()
+    });
+
+    const updateContactLastNameButton = document.querySelector("#mobile-update-contact-lastname-button");
+    updateContactLastNameButton.addEventListener("click", function() {
+        mobileUpdateContactLastName()
+    });
+
+    const updateContactGenderButton = document.querySelector("#mobile-update-contact-gender-button");
+    updateContactGenderButton.addEventListener("click", function() {
+        mobileUpdateContactGender()
+    });
+
+    const updateContactBirthdayButton = document.querySelector("#mobile-update-contact-birthday-button");
+    updateContactBirthdayButton.addEventListener("click", function() {
+        mobileUpdateContactBirthday()
+    });
+    //code above is correct
+
+    const contactEmailAddresses = await getAContactEmailAddresses(user_id, contact_id);
+    console.log(contactEmailAddresses)
+    const editContactEmailSelectElement = document.querySelector("#mobile-select-edit-contact-email");
+    let editContactEmailLabelOptionsData = []
+    contactEmailAddresses.forEach(contactEmailAddressObj => {
+        const emailLabelOptionsDataObj = {
+            text: contactEmailAddressObj.emailaddresslabel,
+            value: contactEmailAddressObj.emailaddresslabel,
+            id: contactEmailAddressObj.emailid
+        }
+        editContactEmailLabelOptionsData.push(emailLabelOptionsDataObj)
+    });
+    console.log(editContactEmailLabelOptionsData)
+
+     for (let i = 0; i < editContactEmailLabelOptionsData.length; i++) {
+        const option = document.createElement("option");
+        // editContactEmailLabelOptionsData[0].style.borderBottom = "1px solid gray"
+        option.text = editContactEmailLabelOptionsData[i].text;
+        option.value = editContactEmailLabelOptionsData[i].value;
+        option.setAttribute("id", editContactEmailLabelOptionsData[i].id)
+
+        if (option.text === contactEmailAddresses.emailaddresslabel) {
+            option.setAttribute("selected", true)
+        }
+
+        editContactEmailSelectElement.appendChild(option);
+    };
+
+    const editContactEmailLabelModal = document.querySelector("#mobile-edit-contact-email-label-modal");
+    const editEmailLabelIcon = document.querySelector("#mobile-edit-email-label-icon");
+    editEmailLabelIcon.addEventListener("click", function() {
+
+        editContactEmailLabelModal.style.display = "block";
+        // console.log("open edit email label modal")
+        const selectEditContactEmailElement = document.querySelector("#mobile-select-edit-contact-email");
+        const selectedEditContactEmailOptionIndex = selectEditContactEmailElement.selectedIndex;
+        const selectedEditContactEmailOptionElement = selectEditContactEmailElement.options[selectedEditContactEmailOptionIndex];
+        const selectedEditContactEmailOptionElementId = selectedEditContactEmailOptionElement.getAttribute("id");
+        console.log(selectedEditContactEmailOptionElement)
+
+        const editContactEmailLabelCurrentValueElement = document.querySelector("#mobile-edit-contact-email-label-current-value");
+        editContactEmailLabelCurrentValueElement.value = selectEditContactEmailElement.value
+    });
+
+    const editContactEmailLabelSelectElement = document.querySelector("#mobile-edit-contact-email-label-select");
+    const editEmailLabelOpitonsData = [
+        { text: "None", value: "None"},
+        { text: "Primary", value: "Primary" },
+        { text: "Home", value: "Home" },
+        { text: "Work", value: "Work" },
+        { text: "School", value: "School" }
+      ];
+
+    for (let i = 0; i < editEmailLabelOpitonsData.length; i++) {
+        const option = document.createElement("option");
+        // editEmailLabelOpitonsData[0].style.borderBottom = "1px solid gray"
+        option.text = editEmailLabelOpitonsData[i].text;
+        option.value = editEmailLabelOpitonsData[i].value;
+
+        if (option.text === contactEmailAddresses.emailaddresslabel) {
+            option.setAttribute("selected", true)
+        }
+
+        editContactEmailLabelSelectElement.appendChild(option);
+    };
+
+    //code above is correct
+
+    const editContactEmailLabelInputElement = document.querySelector("#mobile-edit-contact-email-label-input");
+      editContactEmailLabelSelectElement.addEventListener('click', function(event) {
+        const selectedOptionValue = event.target.value;
+        const selectedOptionText = event.target.options[event.target.selectedIndex].text;
+        editContactEmailLabelInputElement.value = selectedOptionText;
+        // editContactGenderInputElement.style.display = "block"
+        // selectGenderElement.style.display = "none"
+      
+        // Perform actions based on the selected option
+        console.log('Selected option value:', selectedOptionValue);
+        console.log('Selected option text:', selectedOptionText);
+        const enterCustomGenderInputElement = document.querySelector("#mobile-enter-custom-gender")
+      });
+
+      const editContactEmailLabelSecondInputElement = document.querySelector("#mobile-edit-contact-email-label-second-input");
+      editContactEmailLabelInputElement.addEventListener("click", function() {
+          editContactEmailLabelInputElement.style.display = "none";
+          editContactEmailLabelSelectElement.style.display = "block";
+          editContactEmailLabelSecondInputElement.value = ""
+          editContactEmailLabelInputElement.setAttribute("autocomplete", "off")
+          editContactEmailLabelSelectElement.setAttribute("autocomplete", "off")
+      });
+
+      editContactEmailLabelSecondInputElement.addEventListener("click", function() {
+         editContactEmailLabelSelectElement.value = editContactEmailLabelSelectElement.options[0].text;
+         editContactEmailLabelInputElement.style.display = "block";
+         editContactEmailLabelInputElement.value = "";
+         editContactEmailLabelSelectElement.style.display = "none";
+      });
+
+      // const createContactEmailButton = document.querySelector("#create-contact-email-button");
+    // createContactEmailButton.addEventListener("click", function(event) {
+    //     postAddNewContactEmailAddress()
+    // });
+
+    // const updateContactEmailButton = document.querySelector("#update-contact-emailaddress");
+    // updateContactEmailButton.addEventListener("click", function() {
+    //     updateContactEmailAddress()
+    //     // handleUpdateContactEmailInput()
+    // });
+
+    // const deleteContactEmailButton = document.querySelector("#remove-contact-emailaddress");
+    // deleteContactEmailButton.addEventListener("click", function() {
+    //     deleteContactEmailAddress()
+    //     // handleDeleteContactEmail()
+    // });
+
+    const closeEditContactEmailLabelModalIcon = document.querySelector("#mobile-close-edit-contact-email-label-modal")
+    closeEditContactEmailLabelModalIcon.addEventListener("click", function() {
+        editContactEmailLabelModal.style.display = "none";
+    });
+
+    const editContactEmailLabelButton = document.querySelector("#mobile-edit-contact-email-label-button");
+    editContactEmailLabelButton.addEventListener("click", function() {
+        mobileUpdateContactEmailAddressLabel();
+    });
+    // const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id)
+    // console.log(contactEmailAddress)
+
+    const addContactEmailButton = document.querySelector("#mobile-create-contact-emailaddress");
+    const addContactEmailModal = document.querySelector("#mobile-create-new-contact-email-modal");
+    addContactEmailButton.addEventListener("click", function() {
+        console.log("open create new email")
+
+        addContactEmailModal.style.display = "block";
+    });
+
+    const closeAddContactEmailModalButton = document.querySelector("#mobile-close-create-new-contact-email-modal");
+    closeAddContactEmailModalButton.addEventListener("click", function() {
+        addContactEmailModal.style.display = "none";
+    });
+
+    const createNewContactEmailLabelSelect = document.querySelector("#mobile-create-new-contact-email-label-select");
+     const emailLabelOpitonsData = [
+        { text: "None", value: "None"},
+        { text: "Primary", value: "Primary" },
+        { text: "Home", value: "Home" },
+        { text: "Work", value: "Work" },
+        { text: "School", value: "School" }
+      ];
+
+        for (let i = 0; i < emailLabelOpitonsData.length; i++) {
+        const option = document.createElement("option");
+        // emailLabelOpitonsData[0].style.borderBottom = "1px solid gray"
+        option.text = emailLabelOpitonsData[i].text;
+        option.value = emailLabelOpitonsData[i].value;
+
+        if (option.text === contactEmailAddresses.emailaddresslabel) {
+            option.setAttribute("selected", true)
+        }
+
+        createNewContactEmailLabelSelect.appendChild(option);
+    };
+
+    const createNewContactEmailLabelInputElement = document.querySelector("#mobile-create-new-contact-email-label-input");
+      createNewContactEmailLabelSelect.addEventListener('click', function(event) {
+        const selectedOptionValue = event.target.value;
+        const selectedOptionText = event.target.options[event.target.selectedIndex].text;
+        createNewContactEmailLabelInputElement.value = selectedOptionText;
+        // editContactGenderInputElement.style.display = "block"
+        // selectGenderElement.style.display = "none"
+      
+        // Perform actions based on the selected option
+        console.log('Selected option value:', selectedOptionValue);
+        console.log('Selected option text:', selectedOptionText);
+        const enterCustomGenderInputElement = document.querySelector("#mobile-enter-custom-gender")
+      });
+
+      const createNewContactEmailLabelSecondInputElement = document.querySelector("#mobile-create-new-contact-email-label-second-input");
+      createNewContactEmailLabelInputElement.addEventListener("click", function() {
+          createNewContactEmailLabelInputElement.style.display = "none";
+          createNewContactEmailLabelSelect.style.display = "block";
+          createNewContactEmailLabelSecondInputElement.value = ""
+          createNewContactEmailLabelInputElement.setAttribute("autocomplete", "off")
+          createNewContactEmailLabelSelect.setAttribute("autocomplete", "off")
+      });
+
+      createNewContactEmailLabelSecondInputElement.addEventListener("click", function() {
+         createNewContactEmailLabelSelect.value = createNewContactEmailLabelSelect.options[0].text;
+         createNewContactEmailLabelInputElement.style.display = "block";
+         createNewContactEmailLabelInputElement.value = "";
+         createNewContactEmailLabelSelect.style.display = "none";
+      });
+
+    const createContactEmailButton = document.querySelector("#mobile-create-contact-email-button");
+    createContactEmailButton.addEventListener("click", function(event) {
+        mobilePostAddNewContactEmailAddress();
+    });
+
+    const updateContactEmailButton = document.querySelector("#mobile-update-contact-emailaddress");
+    updateContactEmailButton.addEventListener("click", function() {
+        mobileUpdateContactEmailAddress();
+    });
+
+    const deleteContactEmailButton = document.querySelector("#mobile-remove-contact-emailaddress");
+    deleteContactEmailButton.addEventListener("click", function() {
+        mobileDeleteContactEmailAddress();
+    });
+    
+    //code above is correct
+
+    //start phone numbers see row six html
+    const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+    console.log(contactPhoneNumbers)
+    const editContactPhoneNumberSelectElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+    let editContactPhoneNumberLabelOptionsData = []
+    contactPhoneNumbers.forEach(contactPhoneNumberObj => {
+        const emailLabelOptionsDataObj = {
+            text: contactPhoneNumberObj.phonenumberlabel,
+            value: contactPhoneNumberObj.phonenumberlabel,
+            id: contactPhoneNumberObj.phonenumberid
+        }
+        editContactPhoneNumberLabelOptionsData.push(emailLabelOptionsDataObj)
+    });
+    console.log(editContactPhoneNumberLabelOptionsData)
+
+    for (let i = 0; i < editContactPhoneNumberLabelOptionsData.length; i++) {
+        const option = document.createElement("option");
+        // editContactEmailLabelOptionsData[0].style.borderBottom = "1px solid gray"
+        option.text = editContactPhoneNumberLabelOptionsData[i].text;
+        option.value = editContactPhoneNumberLabelOptionsData[i].value;
+        option.setAttribute("id", editContactPhoneNumberLabelOptionsData[i].id)
+
+        if (option.text === contactPhoneNumbers.phonenumberlabel) {
+            option.setAttribute("selected", true)
+        };
+
+        editContactPhoneNumberSelectElement.appendChild(option);
+    };
+
+    const editContactPhoneNumberLabelModal = document.querySelector("#mobile-edit-contact-phonenumber-label-modal");
+    const editPhoneNumberLabelIcon = document.querySelector("#mobile-edit-phonenumber-label-icon");
+    editPhoneNumberLabelIcon.addEventListener("click", function() {
+
+        editContactPhoneNumberLabelModal.style.display = "block";
+        // console.log("open edit email label modal")
+        const selectEditContactPhoneNumberElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+        const selectedEditContactPhoneNumberOptionIndex = selectEditContactPhoneNumberElement.selectedIndex;
+        const selectedEditContactPhoneNumberOptionElement = selectEditContactPhoneNumberElement.options[selectedEditContactPhoneNumberOptionIndex];
+        const selectedEditContactPhoneNumberOptionElementId = selectedEditContactPhoneNumberOptionElement.getAttribute("id");
+        console.log(selectedEditContactPhoneNumberOptionElement)
+
+        const editContactPhoneNumberLabelCurrentValueElement = document.querySelector("#mobile-edit-contact-phonenumber-label-current-value");
+        editContactPhoneNumberLabelCurrentValueElement.value = selectEditContactPhoneNumberElement.value
+    });
+
+    const editContactPhoneNumberLabelSelectElement = document.querySelector("#mobile-edit-contact-phonenumber-label-select");
+    const editPhoneNumberLabelOpitonsData = [
+        { text: "None", value: "None"},
+        { text: "Home", value: "Home" },
+        { text: "Work", value: "Work" },
+        { text: "School", value: "School" },
+        { text: "Other", value: "Other" }
+      ];
+
+    for (let i = 0; i < editPhoneNumberLabelOpitonsData.length; i++) {
+        const option = document.createElement("option");
+        // editPhoneNumberLabelOpitonsData[0].style.borderBottom = "1px solid gray"
+        option.text = editPhoneNumberLabelOpitonsData[i].text;
+        option.value = editPhoneNumberLabelOpitonsData[i].value;
+
+        if (option.text === contactPhoneNumbers.phonenumberlabel) {
+            option.setAttribute("selected", true)
+        }
+
+        editContactPhoneNumberLabelSelectElement.appendChild(option);
+    };
+
+    const editContactPhoneNumberLabelInputElement = document.querySelector("#mobile-edit-contact-phonenumber-label-input");
+      editContactPhoneNumberLabelSelectElement.addEventListener('click', function(event) {
+        const selectedOptionValue = event.target.value;
+        const selectedOptionText = event.target.options[event.target.selectedIndex].text;
+        editContactPhoneNumberLabelInputElement.value = selectedOptionText;
+        // editContactGenderInputElement.style.display = "block"
+        // selectGenderElement.style.display = "none"
+      
+        // Perform actions based on the selected option
+        console.log('Selected option value:', selectedOptionValue);
+        console.log('Selected option text:', selectedOptionText);
+        const enterCustomGenderInputElement = document.querySelector("#mobile-enter-custom-gender")
+      });
+
+      const editContactPhoneNumberLabelSecondInputElement = document.querySelector("#mobile-edit-contact-phonenumber-label-second-input");
+      editContactPhoneNumberLabelInputElement.addEventListener("click", function() {
+          editContactPhoneNumberLabelInputElement.style.display = "none";
+          editContactPhoneNumberLabelSelectElement.style.display = "block";
+          editContactPhoneNumberLabelSecondInputElement.value = ""
+          editContactPhoneNumberLabelInputElement.setAttribute("autocomplete", "off")
+          editContactPhoneNumberLabelSelectElement.setAttribute("autocomplete", "off")
+      });
+
+      editContactPhoneNumberLabelSecondInputElement.addEventListener("click", function() {
+         editContactPhoneNumberLabelSelectElement.value = editContactPhoneNumberLabelSelectElement.options[0].text;
+         editContactPhoneNumberLabelInputElement.style.display = "block";
+         editContactPhoneNumberLabelInputElement.value = "";
+         editContactPhoneNumberLabelSelectElement.style.display = "none";
+      });
+
+    const closeEditContactPhoneNumberLabelModalIcon = document.querySelector("#mobile-close-edit-contact-phonenumber-label-modal")
+    closeEditContactPhoneNumberLabelModalIcon.addEventListener("click", function() {
+        editContactPhoneNumberLabelModal.style.display = "none";
+    });
+
+    const editContactPhoneNumberLabelButton = document.querySelector("#mobile-edit-contact-phonenumber-label-button");
+    editContactPhoneNumberLabelButton.addEventListener("click", function() {
+        mobileUpdateContactPhoneNumberLabel();
+    });
+    // const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id)
+    // console.log(contactEmailAddress)
+
+    const addContactPhoneNumberButton = document.querySelector("#mobile-create-contact-phonenumber");
+    const addContactPhoneNumberModal = document.querySelector("#mobile-create-new-contact-phonenumber-modal");
+    addContactPhoneNumberButton.addEventListener("click", function() {
+        console.log("open create new email")
+
+        addContactPhoneNumberModal.style.display = "block";
+    });
+
+    const closeAddContactPhoneNumberModalButton = document.querySelector("#mobile-close-create-new-contact-phonenumber-modal");
+    closeAddContactPhoneNumberModalButton.addEventListener("click", function() {
+        addContactPhoneNumberModal.style.display = "none";
+    });
+
+    const createNewContactPhoneNumberLabelSelect = document.querySelector("#mobile-create-new-contact-phonenumber-label-select");
+     const phoneNumberLabelOpitonsData = [
+        { text: "None", value: "None"},
+        { text: "Home", value: "Home" },
+        { text: "Work", value: "Work" },
+        { text: "School", value: "School" },
+        { text: "Other", value: "Other" }
+      ];
+
+    for (let i = 0; i < phoneNumberLabelOpitonsData.length; i++) {
+        const option = document.createElement("option");
+        // phoneNumberLabelOpitonsData[0].style.borderBottom = "1px solid gray"
+        option.text = phoneNumberLabelOpitonsData[i].text;
+        option.value = phoneNumberLabelOpitonsData[i].value;
+
+        if (option.text === contactEmailAddresses.emailaddresslabel) {
+            option.setAttribute("selected", true)
+        }
+
+        createNewContactPhoneNumberLabelSelect.appendChild(option);
+    };
+
+    const createNewContactPhoneNumberLabelInputElement = document.querySelector("#mobile-create-new-contact-phonenumber-label-input");
+      createNewContactPhoneNumberLabelSelect.addEventListener('click', function(event) {
+        const selectedOptionValue = event.target.value;
+        const selectedOptionText = event.target.options[event.target.selectedIndex].text;
+        createNewContactPhoneNumberLabelInputElement.value = selectedOptionText;
+        // editContactGenderInputElement.style.display = "block"
+        // selectGenderElement.style.display = "none"
+      
+        // Perform actions based on the selected option
+        console.log('Selected option value:', selectedOptionValue);
+        console.log('Selected option text:', selectedOptionText);
+        const enterCustomGenderInputElement = document.querySelector("#mobile-enter-custom-gender")
+    });
+
+     const createNewContactPhoneNumberLabelSecondInputElement = document.querySelector("#mobile-create-new-contact-phonenumber-label-second-input");
+      createNewContactPhoneNumberLabelInputElement.addEventListener("click", function() {
+          createNewContactPhoneNumberLabelInputElement.style.display = "none";
+          createNewContactPhoneNumberLabelSelect.style.display = "block";
+          createNewContactPhoneNumberLabelSecondInputElement.value = ""
+          createNewContactPhoneNumberLabelInputElement.setAttribute("autocomplete", "off")
+          createNewContactPhoneNumberLabelSelect.setAttribute("autocomplete", "off")
+      });
+
+      createNewContactPhoneNumberLabelSecondInputElement.addEventListener("click", function() {
+        createNewContactPhoneNumberLabelSelect.value = createNewContactPhoneNumberLabelSelect.options[0].text;
+         createNewContactPhoneNumberLabelInputElement.style.display = "block";
+         createNewContactPhoneNumberLabelInputElement.value = "";
+         createNewContactPhoneNumberLabelSelect.style.display = "none";
+      });
+
+    const createContactPhoneNumberButton = document.querySelector("#mobile-create-contact-phonenumber-button");
+    createContactPhoneNumberButton.addEventListener("click", function(event) {
+        mobilePostAddNewContactPhoneNumber();
+    });
+
+    const updateContactPhoneNumberButton = document.querySelector("#mobile-update-contact-phonenumber");
+    updateContactPhoneNumberButton.addEventListener("click", function() {
+        mobileUpdateContactPhoneNumber();
+    });
+
+    const deleteContactPhoneNumberButton = document.querySelector("#mobile-remove-contact-phonenumber");
+    deleteContactPhoneNumberButton.addEventListener("click", function() {
+        mobileDeleteContactPhoneNumber();
+    });
+/// end phonenumbers
+
+///start addresses see that row
+    const contactAddresses = await getAContactAddress(user_id, contact_id);
+    console.log(contactAddresses)
+    const editContactAddressSelectElement = document.querySelector("#mobile-select-edit-contact-address");
+    let editContactAddressesLabelOptionsData = []
+    contactAddresses.forEach(contactAddressObj => {
+        const addressLabelOptionsDataObj = {
+            text: contactAddressObj.addresslabel,
+            value: contactAddressObj.addresslabel,
+            id: contactAddressObj.addressid
+        }
+        editContactAddressesLabelOptionsData.push(addressLabelOptionsDataObj)
+    });
+    console.log(editContactAddressesLabelOptionsData)
+
+    for (let i = 0; i < editContactAddressesLabelOptionsData.length; i++) {
+        const option = document.createElement("option");
+        // editContactEmailLabelOptionsData[0].style.borderBottom = "1px solid gray"
+        option.text = editContactAddressesLabelOptionsData[i].text;
+        option.value = editContactAddressesLabelOptionsData[i].value;
+        option.setAttribute("id", editContactAddressesLabelOptionsData[i].id)
+
+        if (option.text === contactAddresses.addresslabel) {
+            option.setAttribute("selected", true)
+        };
+
+        editContactAddressSelectElement.appendChild(option);
+    }
+
+    const editContactAddressLabelModal = document.querySelector("#mobile-edit-contact-address-label-modal");
+    const editAddressLabelIcon = document.querySelector("#mobile-edit-address-label-icon");
+    editAddressLabelIcon.addEventListener("click", function() {
+
+        editContactAddressLabelModal.style.display = "block";
+        // console.log("open edit email label modal")
+        const selectEditContactAddressElement = document.querySelector("#mobile-select-edit-contact-address");
+        const selectedEditContactAddressOptionIndex = selectEditContactAddressElement.selectedIndex;
+        const selectedEditContactAddressOptionElement = selectEditContactAddressElement.options[selectedEditContactAddressOptionIndex];
+        const selectedEditContactAddressOptionElementId = selectedEditContactAddressOptionElement.getAttribute("id");
+        console.log(selectedEditContactAddressOptionElement)
+
+        const editContactAddressLabelCurrentValueElement = document.querySelector("#mobile-edit-contact-address-label-current-value");
+        editContactAddressLabelCurrentValueElement.value = selectEditContactAddressElement.value
+    });
+
+    const editContactAddressLabelSelectElement = document.querySelector("#mobile-edit-contact-address-label-select");
+    const editAddressLabelOpitonsData = [
+        { text: "None", value: "None"},
+        { text: "Home", value: "Home" },
+        { text: "Work", value: "Work" },
+        { text: "School", value: "School" },
+        { text: "Other", value: "Other" }
+      ];
+
+    for (let i = 0; i < editAddressLabelOpitonsData.length; i++) {
+        const option = document.createElement("option");
+        // editAddressLabelOpitonsData[0].style.borderBottom = "1px solid gray"
+        option.text = editAddressLabelOpitonsData[i].text;
+        option.value = editAddressLabelOpitonsData[i].value;
+
+        if (option.text === contactAddresses.addresslabel) {
+            option.setAttribute("selected", true)
+        }
+
+        editContactAddressLabelSelectElement.appendChild(option);
+    };
+
+      const editContactAddressLabelInputElement = document.querySelector("#mobile-edit-contact-address-label-input");
+      editContactAddressLabelSelectElement.addEventListener('click', function(event) {
+        const selectedOptionValue = event.target.value;
+        const selectedOptionText = event.target.options[event.target.selectedIndex].text;
+        editContactAddressLabelInputElement.value = selectedOptionText;
+        // editContactGenderInputElement.style.display = "block"
+        // selectGenderElement.style.display = "none"
+      
+        // Perform actions based on the selected option
+        console.log('Selected option value:', selectedOptionValue);
+        console.log('Selected option text:', selectedOptionText);
+        const enterCustomGenderInputElement = document.querySelector("#mobile-enter-custom-gender")
+      });
+
+      const editContactAddressLabelSecondInputElement = document.querySelector("#mobile-edit-contact-address-label-second-input");
+      editContactAddressLabelInputElement.addEventListener("click", function() {
+          editContactAddressLabelInputElement.style.display = "none";
+          editContactAddressLabelSelectElement.style.display = "block";
+          editContactAddressLabelSecondInputElement.value = ""
+          editContactAddressLabelInputElement.setAttribute("autocomplete", "off")
+          editContactAddressLabelSelectElement.setAttribute("autocomplete", "off")
+      });
+
+      editContactAddressLabelSecondInputElement.addEventListener("click", function() {
+         editContactAddressLabelSelectElement.value = editContactAddressLabelSelectElement.options[0].text;
+         editContactAddressLabelInputElement.style.display = "block";
+         editContactAddressLabelInputElement.value = "";
+         editContactAddressLabelSelectElement.style.display = "none";
+      });
+
+    // const createContactEmailButton = document.querySelector("#create-contact-email-button");
+    // createContactEmailButton.addEventListener("click", function(event) {
+    //     postAddNewContactEmailAddress()
+    // });
+
+    // const updateContactEmailButton = document.querySelector("#update-contact-emailaddress");
+    // updateContactEmailButton.addEventListener("click", function() {
+    //     updateContactEmailAddress()
+    //     // handleUpdateContactEmailInput()
+    // });
+
+    // const deleteContactEmailButton = document.querySelector("#remove-contact-emailaddress");
+    // deleteContactEmailButton.addEventListener("click", function() {
+    //     deleteContactEmailAddress()
+    //     // handleDeleteContactEmail()
+    // });
+
+    const closeEditContactAddressLabelModalIcon = document.querySelector("#mobile-close-edit-contact-address-label-modal")
+    closeEditContactAddressLabelModalIcon.addEventListener("click", function() {
+        editContactAddressLabelModal.style.display = "none";
+    });
+
+    const editContactAddressLabelButton = document.querySelector("#mobile-edit-contact-address-label-button");
+    editContactAddressLabelButton.addEventListener("click", function() {
+        mobileUpdateContactAddressLabel()
+        // updateContactEmailAddressLabel()
+        // handleEditContactEmailLabelInput()
+    });
+    // const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id)
+    // console.log(contactEmailAddress)
+
+    const addContactAddressButton = document.querySelector("#mobile-create-contact-address");
+    const addContactAddressModal = document.querySelector("#mobile-create-new-contact-address-modal");
+    addContactAddressButton.addEventListener("click", function() {
+        console.log("open create new address")
+
+        addContactAddressModal.style.display = "block";
+    });
+
+    const closeAddContactAddressModalButton = document.querySelector("#mobile-close-create-new-contact-address-modal");
+    closeAddContactAddressModalButton.addEventListener("click", function() {
+        addContactAddressModal.style.display = "none";
+    });
+
+    const createNewContactAddressLabelSelect = document.querySelector("#mobile-create-new-contact-address-label-select");
+     const addressLabelOpitonsData = [
+        { text: "None", value: "None"},
+        { text: "Home", value: "Home" },
+        { text: "Work", value: "Work" },
+        { text: "School", value: "School" },
+        { text: "Other", value: "Other" }
+      ];
+
+    for (let i = 0; i < addressLabelOpitonsData.length; i++) {
+        const option = document.createElement("option");
+        // addressLabelOpitonsData[0].style.borderBottom = "1px solid gray"
+        option.text = addressLabelOpitonsData[i].text;
+        option.value = addressLabelOpitonsData[i].value;
+
+        if (option.text === contactAddresses.addresslabel) {
+            option.setAttribute("selected", true)
+        }
+
+        createNewContactAddressLabelSelect.appendChild(option);
+    };
+
+    const createNewContactAddressLabelInputElement = document.querySelector("#mobile-create-new-contact-address-label-input");
+      createNewContactAddressLabelSelect.addEventListener('click', function(event) {
+        const selectedOptionValue = event.target.value;
+        const selectedOptionText = event.target.options[event.target.selectedIndex].text;
+        createNewContactAddressLabelInputElement.value = selectedOptionText;
+        // editContactGenderInputElement.style.display = "block"
+        // selectGenderElement.style.display = "none"
+      
+        // Perform actions based on the selected option
+        console.log('Selected option value:', selectedOptionValue);
+        console.log('Selected option text:', selectedOptionText);
+        const enterCustomGenderInputElement = document.querySelector("#mobile-enter-custom-gender")
+    });
+
+    const createNewContactAddressLabelSecondInputElement = document.querySelector("#mobile-create-new-contact-address-label-second-input");
+    createNewContactAddressLabelInputElement.addEventListener("click", function() {
+        createNewContactAddressLabelInputElement.style.display = "none";
+        createNewContactAddressLabelSelect.style.display = "block";
+        createNewContactAddressLabelSecondInputElement.value = ""
+        createNewContactAddressLabelInputElement.setAttribute("autocomplete", "off")
+        createNewContactAddressLabelSelect.setAttribute("autocomplete", "off")
+    });
+
+    createNewContactAddressLabelSecondInputElement.addEventListener("click", function() {
+    createNewContactAddressLabelSelect.value = createNewContactAddressLabelSelect.options[0].text;
+        createNewContactAddressLabelInputElement.style.display = "block";
+        createNewContactAddressLabelInputElement.value = "";
+        createNewContactAddressLabelSelect.style.display = "none";
+    });
+
+    const createContactAddressButton = document.querySelector("#mobile-create-contact-address-button");
+    createContactAddressButton.addEventListener("click", function(event) {
+        mobilePostAddNewContactAddress()
+        // handleAddNewContactAddressInput()
+    });
+
+    const updateContactAddressButton = document.querySelector("#mobile-update-contact-address");
+    updateContactAddressButton.addEventListener("click", function() {
+        mobileUpdateContactAddress()
+        // handleUpdateContactAddressInput
+    });
+
+    const deleteContactAddressButton = document.querySelector("#mobile-remove-contact-address");
+    deleteContactAddressButton.addEventListener("click", function() {
+        mobileDeleteContactAddress()
+        // handleDeleteContactAddress()
+    });
+    ///end addresses
+
+    ///start org+role and notes
+    const updateContactOrganizationButton = document.querySelector("#mobile-update-contact-organization-button");
+    updateContactOrganizationButton.addEventListener("click", function() {
+        mobileUpdateContactOrganization();
+    });
+
+    const updateContactOrganizationRoleButton = document.querySelector("#mobile-update-contact-organization-role-button");
+    updateContactOrganizationRoleButton.addEventListener("click", function() {
+        mobileUpdateContactOrganizationRole();
+    });
+
+    const updateContactNotesButton = document.querySelector("#mobile-update-contact-notes-button");
+    updateContactNotesButton.addEventListener("click", function() {
+        mobileUpdateContactNotes();
+    });
+    ///end org+role and notes
+
+    ////start websites see that row
+    const contactWebsites = await getAContactWebsite(user_id, contact_id);
+    console.log(contactWebsites)
+    const editContactWebsiteSelectElement = document.querySelector("#mobile-select-edit-contact-website");
+    let editContactWebsitesLabelOptionsData = []
+    contactWebsites.forEach(contactWebsiteObj => {
+        const websiteLabelOptionsDataObj = {
+            text: contactWebsiteObj.websitelabel,
+            value: contactWebsiteObj.websitelabel,
+            id: contactWebsiteObj.websiteid
+        }
+        editContactWebsitesLabelOptionsData.push(websiteLabelOptionsDataObj)
+    });
+    console.log(editContactWebsitesLabelOptionsData)
+
+    for (let i = 0; i < editContactWebsitesLabelOptionsData.length; i++) {
+        const option = document.createElement("option");
+        // editContactEmailLabelOptionsData[0].style.borderBottom = "1px solid gray"
+        option.text = editContactWebsitesLabelOptionsData[i].text;
+        option.value = editContactWebsitesLabelOptionsData[i].value;
+        option.setAttribute("id", editContactWebsitesLabelOptionsData[i].id)
+
+        if (option.getAttribute("id") === 1) {
+            option.setAttribute("selected", true)
+        };
+
+        editContactWebsiteSelectElement.appendChild(option);
+    };
+
+    const editContactWebsiteLabelModal = document.querySelector("#mobile-edit-contact-website-label-modal");
+    const editWebsiteLabelIcon = document.querySelector("#mobile-edit-website-label-icon");
+    editWebsiteLabelIcon.addEventListener("click", function() {
+
+        editContactWebsiteLabelModal.style.display = "block";
+        // console.log("open edit email label modal")
+        const selectEditContactWebsiteElement = document.querySelector("#mobile-select-edit-contact-website");
+        const selectedEditContactWebsiteOptionIndex = selectEditContactWebsiteElement.selectedIndex;
+        const selectedEditContactWebsiteOptionElement = selectEditContactWebsiteElement.options[selectedEditContactWebsiteOptionIndex];
+        const selectedEditContactWebsiteOptionElementId = selectedEditContactWebsiteOptionElement.getAttribute("id");
+        console.log(selectedEditContactWebsiteOptionElement)
+
+        const editContactWebsiteLabelCurrentValueElement = document.querySelector("#mobile-edit-contact-website-label-current-value");
+        editContactWebsiteLabelCurrentValueElement.value = selectEditContactWebsiteElement.value
+    });
+
+    const editContactWebsiteLabelSelectElement = document.querySelector("#mobile-edit-contact-website-label-select");
+    const editWebsiteLabelOpitonsData = [
+        { text: "None", value: "None"},
+        { text: "Home", value: "Home" },
+        { text: "Work", value: "Work" },
+        { text: "School", value: "School" },
+        { text: "Other", value: "Other" }
+      ];
+
+    for (let i = 0; i < editWebsiteLabelOpitonsData.length; i++) {
+        const option = document.createElement("option");
+        // editWebsiteLabelOpitonsData[0].style.borderBottom = "1px solid gray"
+        option.text = editWebsiteLabelOpitonsData[i].text;
+        option.value = editWebsiteLabelOpitonsData[i].value;
+
+        if (option.text === contactWebsites.websitelabel) {
+            option.setAttribute("selected", true)
+        }
+
+        editContactWebsiteLabelSelectElement.appendChild(option);
+    };
+
+      const editContactWebsiteLabelInputElement = document.querySelector("#mobile-edit-contact-website-label-input");
+      editContactWebsiteLabelSelectElement.addEventListener('click', function(event) {
+        const selectedOptionValue = event.target.value;
+        const selectedOptionText = event.target.options[event.target.selectedIndex].text;
+        editContactWebsiteLabelInputElement.value = selectedOptionText;
+        // editContactGenderInputElement.style.display = "block"
+        // selectGenderElement.style.display = "none"
+      
+        // Perform actions based on the selected option
+        console.log('Selected option value:', selectedOptionValue);
+        console.log('Selected option text:', selectedOptionText);
+        const enterCustomGenderInputElement = document.querySelector("#mobile-enter-custom-gender")
+      });
+
+      const editContactWebsiteLabelSecondInputElement = document.querySelector("#mobile-edit-contact-website-label-second-input");
+      editContactWebsiteLabelInputElement.addEventListener("click", function() {
+          editContactWebsiteLabelInputElement.style.display = "none";
+          editContactWebsiteLabelSelectElement.style.display = "block";
+          editContactWebsiteLabelSecondInputElement.value = ""
+          editContactWebsiteLabelInputElement.setAttribute("autocomplete", "off")
+          editContactWebsiteLabelSelectElement.setAttribute("autocomplete", "off")
+      });
+
+      editContactWebsiteLabelSecondInputElement.addEventListener("click", function() {
+         editContactWebsiteLabelSelectElement.value = editContactWebsiteLabelSelectElement.options[0].text;
+         editContactWebsiteLabelInputElement.style.display = "block";
+         editContactWebsiteLabelInputElement.value = "";
+         editContactWebsiteLabelSelectElement.style.display = "none";
+      });
+
+    // const createContactEmailButton = document.querySelector("#create-contact-email-button");
+    // createContactEmailButton.addEventListener("click", function(event) {
+    //     postAddNewContactEmailAddress()
+    // });
+
+    // const updateContactEmailButton = document.querySelector("#update-contact-emailaddress");
+    // updateContactEmailButton.addEventListener("click", function() {
+    //     updateContactEmailAddress()
+    //     // handleUpdateContactEmailInput()
+    // });
+
+    // const deleteContactEmailButton = document.querySelector("#remove-contact-emailaddress");
+    // deleteContactEmailButton.addEventListener("click", function() {
+    //     deleteContactEmailAddress()
+    //     // handleDeleteContactEmail()
+    // });
+
+    const closeEditContactWebsiteLabelModalIcon = document.querySelector("#mobile-close-edit-contact-website-label-modal")
+    closeEditContactWebsiteLabelModalIcon.addEventListener("click", function() {
+        editContactWebsiteLabelModal.style.display = "none";
+    });
+
+    const editContactWebsiteLabelButton = document.querySelector("#mobile-edit-contact-website-label-button");
+    editContactWebsiteLabelButton.addEventListener("click", function() {
+        mobileUpdateContactWebsiteLabel();
+        // updateContactEmailAddressLabel()
+        // handleEditContactEmailLabelInput()
+    });
+    // const contactEmailAddress = await getAContactEmailAddresses(user_id, contact_id)
+    // console.log(contactEmailAddress)
+
+
+    const addContactWebsiteButton = document.querySelector("#mobile-create-contact-website");
+    const addContactWebsiteModal = document.querySelector("#mobile-create-new-contact-website-modal");
+    addContactWebsiteButton.addEventListener("click", function() {
+        console.log("open create new website")
+
+        addContactWebsiteModal.style.display = "block";
+    });
+
+    const closeAddContactWebsiteModalButton = document.querySelector("#mobile-close-create-new-contact-website-modal");
+    closeAddContactWebsiteModalButton.addEventListener("click", function() {
+        addContactWebsiteModal.style.display = "none";
+    });
+
+    const createNewContactWebsiteLabelSelect = document.querySelector("#mobile-create-new-contact-website-label-select");
+     const websiteLabelOpitonsData = [
+        { text: "None", value: "None"},
+        { text: "Facebook", value: "Facebook" },
+        { text: "Instagram", value: "Instagram" },
+        { text: "X", value: "X" },
+        { text: "Business", value: "Business" },
+        { text: "Personal", value: "Personal" }
+      ];
+
+    for (let i = 0; i < websiteLabelOpitonsData.length; i++) {
+        const option = document.createElement("option");
+        // websiteLabelOpitonsData[0].style.borderBottom = "1px solid gray"
+        option.text = websiteLabelOpitonsData[i].text;
+        option.value = websiteLabelOpitonsData[i].value;
+
+        if (option.text === contactWebsites.websitelabel) {
+            option.setAttribute("selected", true)
+        }
+
+        createNewContactWebsiteLabelSelect.appendChild(option);
+    };
+
+    const createNewContactWebsiteLabelInputElement = document.querySelector("#mobile-create-new-contact-website-label-input");
+      createNewContactWebsiteLabelSelect.addEventListener('click', function(event) {
+        const selectedOptionValue = event.target.value;
+        const selectedOptionText = event.target.options[event.target.selectedIndex].text;
+        createNewContactWebsiteLabelInputElement.value = selectedOptionText;
+        // editContactGenderInputElement.style.display = "block"
+        // selectGenderElement.style.display = "none"
+      
+        // Perform actions based on the selected option
+        console.log('Selected option value:', selectedOptionValue);
+        console.log('Selected option text:', selectedOptionText);
+        const enterCustomGenderInputElement = document.querySelector("#mobile-enter-custom-gender")
+    });
+
+    const createNewContactWebsiteLabelSecondInputElement = document.querySelector("#mobile-create-new-contact-website-label-second-input");
+    createNewContactWebsiteLabelInputElement.addEventListener("click", function() {
+        createNewContactWebsiteLabelInputElement.style.display = "none";
+        createNewContactWebsiteLabelSelect.style.display = "block";
+        createNewContactWebsiteLabelSecondInputElement.value = ""
+        createNewContactWebsiteLabelInputElement.setAttribute("autocomplete", "off")
+        createNewContactWebsiteLabelSelect.setAttribute("autocomplete", "off")
+    });
+
+    createNewContactWebsiteLabelSecondInputElement.addEventListener("click", function() {
+    createNewContactWebsiteLabelSelect.value = createNewContactWebsiteLabelSelect.options[0].text;
+        createNewContactWebsiteLabelInputElement.style.display = "block";
+        createNewContactWebsiteLabelInputElement.value = "";
+        createNewContactWebsiteLabelSelect.style.display = "none";
+    });
+
+    const createContactWebsiteButton = document.querySelector("#mobile-create-contact-website-button");
+    createContactWebsiteButton.addEventListener("click", function(event) {
+        mobilePostAddNewContactWebsite()
+        // handleAddNewContactWebsiteInput()
+    });
+
+    const updateContactWebsiteButton = document.querySelector("#mobile-update-contact-website");
+    updateContactWebsiteButton.addEventListener("click", function() {
+        mobileUpdateContactWebsite()
+        // handleUpdateContactWebsiteInput
+    });
+
+    const deleteContactWebsiteButton = document.querySelector("#mobile-remove-contact-website");
+    deleteContactWebsiteButton.addEventListener("click", function() {
+        mobileDeleteContactWebsite()
+        // handleDeleteContactAddress()
+    });
+    ///end websites
+
+    editContactPhoneNumberElement.addEventListener("keydown", disableNonNumericKeys)
+    editContactPhoneNumberElement.addEventListener("blur", function() {
+        formatPhoneNumberForData(editContactPhoneNumberElement)
+    });
+    editContactPhoneNumberElement.addEventListener("focus", function() {
+        resetPhoneNumberFormatOnFocus(editContactPhoneNumberElement)
+    });
+    editContactPhoneNumberElement.addEventListener("paste", function(event) {
+        // event.preventDefault()
+        const clipboard = event.clipboardData;
+        const pastedText = clipboard.getData("Text")
+        // let pastedText = (event.clipboardData || window.clipboardData).getData('text');
+        pastedText.replace(/[^0-9]/g, '')
+        event.target.value = pastedText;
+        // removeNonNumericCharacters(pastedText)
+    }, false);
+    editContactPhoneNumberElement.addEventListener("input", function() {
+        resetPhoneNumberFormatOnFocus(editContactPhoneNumberElement)
+    });
+    
+    editContactFirstNameElement.value = contact.firstname;
+    editContactLastNameElement.value = contact.lastname;
+    editContactGenderElement.value = contact.gender;
+    editContactBirthdayElement.value = contact.birthday;
+    editContactEmailAddressElement.value = contact.emailaddress;
+    editContactPhoneNumberElement.value = contact.phonenumber;
+    editContactAddressElement.value = contact.address;
+    editContactOrganizationElement.value = contact.organization;
+    editContactRoleElement.value = contact.organization_role;
+    editContactSocialMediaElement.value = contact.website;
+    editContactNotesElement.value = contact.notes;
+    editContactNotesElement.style.fontFamily = "sans-serif";
+
+    if (editContactFirstNameElement.value === "undefined") {
+        editContactFirstNameElement.value = ""
+    }
+    if (editContactLastNameElement.value === "undefined") {
+        editContactLastNameElement.value = ""
+    }
+    if (editContactGenderElement.value === "undefined") {
+        editContactGenderElement.value = ""
+    }
+    if (editContactBirthdayElement.value === "undefined") {
+        editContactBirthdayElement.value = ""
+    }
+    if (editContactEmailAddressElement.value === "undefined") {
+        editContactEmailAddressElement.value = ""
+    }
+    if (editContactPhoneNumberElement.value === "undefined") {
+        editContactPhoneNumberElement.value = ""
+    }
+    if (editContactAddressElement.value === "undefined") {
+        editContactAddressElement.value = ""
+    }
+    if (editContactOrganizationElement.value === "undefined") {
+        editContactOrganizationElement.value = ""
+    }
+    if (editContactRoleElement.value === "undefined") {
+        editContactRoleElement.value = ""
+    }
+    if (editContactSocialMediaElement.value === "undefined") {
+        editContactSocialMediaElement.value = ""
+    }
+    if (editContactNotesElement.value === "undefined") {
+        editContactNotesElement.value = ""
+    }
+    
+///
+
+const editContactEmailSelect = document.querySelector("#mobile-select-edit-contact-email");
+    const editContactEmailLabelSelectedIndex = editContactEmailSelect.selectedIndex;
+    if (editContactEmailLabelSelectedIndex !== -1) {
+    let selectedEditContactEmailLabel = editContactEmailSelect.options[editContactEmailLabelSelectedIndex].text
+    console.log(editContactEmailSelect.options[editContactEmailLabelSelectedIndex].text)
+    const firstSelectedIndexId = Number(editContactEmailSelect.options[editContactEmailLabelSelectedIndex].getAttribute("id"))
+    const firstSelectedIndex = editContactEmailSelect.options[editContactEmailLabelSelectedIndex].text
+    // const firstSelectedIndexId = editContactEmailSelect.options[editContactEmailLabelSelectedIndex].getAttribute("id")
+    // console.log(firstSelectedIndexId)
+    contactEmailAddresses.forEach(contactEmailAddressObj => {
+            if (firstSelectedIndexId === contactEmailAddressObj.emailid && firstSelectedIndex === contactEmailAddressObj.emailaddresslabel) {
+                editContactEmailAddressElement.value = contactEmailAddressObj.emailaddress;
+            }
+        })
+    } else {
+        const option = document.createElement("option");
+        option.text = "None available"
+        option.value = "None available"
+        editContactEmailSelect.appendChild(option)
+    }
+    editContactEmailSelect.addEventListener("change", function() {
+        const selectedId = Number(this.options[this.selectedIndex].getAttribute("id"));
+        const selectedText = this.options[this.selectedIndex].text;
+        // console.log(selectedId)
+        console.log('Selected text:', selectedText);
+        // if (editContactEmailLabelSelectedIndex !== -1) {
+        //     console.log(editContactEmailLabelSelectedIndex)
+        // }
+        contactEmailAddresses.forEach(contactEmailAddressObj => {
+            // console.log(contactEmailAddressObj.emailid)
+            if (selectedId === contactEmailAddressObj.emailid && selectedText === contactEmailAddressObj.emailaddresslabel) {
+                editContactEmailAddressElement.value = contactEmailAddressObj.emailaddress
+            }
+        });
+    });
+    
+    const editContactPhoneNumberSelect = document.querySelector("#mobile-select-edit-contact-phonenumber");
+    const editContactPhoneNumberLabelSelectedIndex = editContactPhoneNumberSelect.selectedIndex;
+    console.log(editContactPhoneNumberLabelSelectedIndex)
+    if (editContactPhoneNumberLabelSelectedIndex !== -1) {
+    let selectedEditContactPhoneNumberLabel = editContactPhoneNumberSelect.options[editContactPhoneNumberLabelSelectedIndex].text
+    console.log(editContactPhoneNumberSelect.options[editContactPhoneNumberLabelSelectedIndex].text)
+    const firstSelectedIndexId = Number(editContactPhoneNumberSelect.options[editContactPhoneNumberLabelSelectedIndex].getAttribute("id"))
+    const firstSelectedPhoneNumberIndex = editContactPhoneNumberSelect.options[editContactPhoneNumberLabelSelectedIndex].text
+    contactPhoneNumbers.forEach(contactPhoneNumberAddressObj => {
+            if (firstSelectedIndexId === contactPhoneNumberAddressObj.phonenumberid && firstSelectedPhoneNumberIndex === contactPhoneNumberAddressObj.phonenumberlabel) {
+                editContactPhoneNumberElement.value = contactPhoneNumberAddressObj.phonenumber;
+            }
+        })
+    } else {
+        const option = document.createElement("option");
+        option.text = "None available"
+        option.value = "None available"
+        editContactPhoneNumberSelect.appendChild(option)
+    }
+    editContactPhoneNumberSelect.addEventListener("change", function() {
+        const selectedId = Number(this.options[this.selectedIndex].getAttribute("id"));
+        const selectedText = this.options[this.selectedIndex].text;
+        // console.log('Selected text:', selectedText);
+        contactPhoneNumbers.forEach(contactPhoneNumberObj => {
+            if (selectedId === contactPhoneNumberObj.phonenumberid && selectedText === contactPhoneNumberObj.phonenumberlabel) {
+                editContactPhoneNumberElement.value = contactPhoneNumberObj.phonenumber
+                formatPhoneNumberForData(editContactPhoneNumberElement)
+            };
+        });     
+    });
+
+    const editContactAddressSelect = document.querySelector("#mobile-select-edit-contact-address");
+    const editContactAddressLabelSelectedIndex = editContactAddressSelect.selectedIndex;
+    if (editContactAddressLabelSelectedIndex !== -1) {
+    let selectedEditContactAddressLabel = editContactAddressSelect.options[editContactAddressLabelSelectedIndex].text
+    console.log(editContactAddressSelect.options[editContactAddressLabelSelectedIndex].text);
+    const firstSelectedIndexId = Number(editContactAddressSelect.options[editContactAddressLabelSelectedIndex].getAttribute("id"))
+    const firstSelectedIndex = editContactAddressSelect.options[editContactAddressLabelSelectedIndex].text
+    contactAddresses.forEach(contactAddressObj => {
+            if (firstSelectedIndexId === contactAddressObj.addressid && firstSelectedIndex === contactAddressObj.addresslabel) {
+                editContactAddressElement.value = contactAddressObj.address;
+            };
+        });
+    } else {
+        const option = document.createElement("option");
+        option.text = "None available"
+        option.value = "None available"
+        editContactAddressSelect.appendChild(option)
+    };
+    editContactAddressSelect.addEventListener("change", function() {
+        const selectedId = Number(this.options[this.selectedIndex].getAttribute("id"));
+        const selectedText = this.options[this.selectedIndex].text;
+        console.log('Selected text:', selectedText);
+        // if (editContactEmailLabelSelectedIndex !== -1) {
+        //     console.log(editContactEmailLabelSelectedIndex)
+        // }
+        contactAddresses.forEach(contactAddressObj => {
+            if (selectedId === contactAddressObj.addressid && selectedText === contactAddressObj.addresslabel) {
+                editContactAddressElement.value = contactAddressObj.address
+            }
+        });
+    });
+
+    const editContactWebsiteSelect = document.querySelector("#mobile-select-edit-contact-website");
+    const editContactWebsiteLabelSelectedIndex = editContactWebsiteSelect.selectedIndex;
+    if (editContactWebsiteLabelSelectedIndex !== -1) {
+    let selectedEditContactWebsiteLabel = editContactWebsiteSelect.options[editContactWebsiteLabelSelectedIndex].text
+    console.log(editContactWebsiteSelect.options[editContactWebsiteLabelSelectedIndex].text)
+    const firstSelectedIndexId = Number(editContactWebsiteSelect.options[editContactWebsiteLabelSelectedIndex].getAttribute("id"))
+    const firstSelectedIndex = editContactWebsiteSelect.options[editContactWebsiteLabelSelectedIndex].text
+    contactWebsites.forEach(contactWebsiteObj => {
+        // console.log(contactWebsiteObj.websiteid)
+            if (firstSelectedIndexId === contactWebsiteObj.websiteid && firstSelectedIndex === contactWebsiteObj.websitelabel) {
+                editContactSocialMediaElement.value = contactWebsiteObj.website;
+            }
+        })
+    } else {
+        const option = document.createElement("option");
+        option.text = "None available"
+        option.value = "None available"
+        editContactWebsiteSelect.appendChild(option)
+    }
+    editContactWebsiteSelect.addEventListener("change", function() {
+        const selectedId = Number(this.options[this.selectedIndex].getAttribute("id"));
+        const selectedText = this.options[this.selectedIndex].text;
+        console.log('Selected text:', selectedText);
+        console.log(selectedId)
+        // if (editContactEmailLabelSelectedIndex !== -1) {
+        //     console.log(editContactEmailLabelSelectedIndex)
+        // }
+        contactWebsites.forEach(contactWebsiteObj => {
+            if (selectedId === contactWebsiteObj.websiteid && selectedText === contactWebsiteObj.websitelabel) {
+                editContactSocialMediaElement.value = contactWebsiteObj.website
+            }
+        });
+    });
+///
+
+const selectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+    const genderOpitonsData = [
+        { text: "None", value: "None"},
+        { text: "Female", value: "Female" },
+        { text: "Male", value: "Male" },
+        { text: "Transgender", value: "Transgender" }
+      ];
+
+      const newContactGenderElement = document.querySelector("#mobile-edit-contact-gender")
+      for (let i = 0; i < genderOpitonsData.length; i++) {
+        const option = document.createElement("option");
+        // genderOpitonsData[0].style.borderBottom = "1px solid gray"
+        option.text = genderOpitonsData[i].text;
+        option.value = genderOpitonsData[i].value;
+
+        if (option.text === contact.gender) {
+            option.setAttribute("selected", true)
+        }
+
+        selectGenderElement.appendChild(option);
+      }
+
+      const editContactGenderInputElement = document.querySelector("#mobile-edit-contact-gender");
+      selectGenderElement.addEventListener('click', function(event) {
+        const selectedOptionValue = event.target.value;
+        const selectedOptionText = event.target.options[event.target.selectedIndex].text;
+        editContactGenderInputElement.value = selectedOptionText;
+        // editContactGenderInputElement.style.display = "block"
+        // selectGenderElement.style.display = "none"
+      
+        // Perform actions based on the selected option
+        console.log('Selected option value:', selectedOptionValue);
+        console.log('Selected option text:', selectedOptionText);
+        const enterCustomGenderInputElement = document.querySelector("#mobile-enter-custom-gender")
+      });
+
+      editContactGenderInputElement.addEventListener("click", function() {
+        editContactGenderInputElement.style.display = "none"
+        selectGenderElement.style.display = "block";
+      });
+
+    //   selectGenderElement.addEventListener("blur", function() {
+    //     editContactGenderInputElement.style.display = "block";
+    //     selectGenderElement.style.display = "none";
+    //   })
+
+    // const editContactButton = document.querySelector("#edit-contact-button");
+    // editContactButton.addEventListener("click", updateContact, false);
+
+    const allUserContactGroupings = await getUserContactGroupings(user_id);
+    let removeContactGroupingsArr = []
+    for (let i = 0; i < allUserContactGroupings.length; i++) {
+        // console.log(allUserContactGroupings[i].contact_id)
+        if (allUserContactGroupings[i].contact_id === Number(contact_id)) {
+            const contactGroupingObj = {
+                userId: user_id,
+                contactId: Number(contact_id),
+                groupId: allUserContactGroupings[i].group_id
+            }
+            removeContactGroupingsArr.push(contactGroupingObj)
+        }
+    };
+
+    const deleteContactButton = document.querySelector("#mobile-delete-contact-button");
+    deleteContactButton.addEventListener("click", function() {
+        mobileDeleteContactEmailAddresses();
+        mobileDeleteContactPhoneNumbers();
+        mobileDeleteContactAddresses();
+        mobileDeleteContactWebsites();
+        deleteContactImages();
+        deleteContact()
+        removeContactDeleteContactGroupings(removeContactGroupingsArr)
+    }, false);
+};
+
 async function handleMobileEditContactImage() {
 const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
@@ -9009,7 +11477,7 @@ const allUsers = await getAllUsers();
         let reader = new FileReader()
 
         reader.onload = function () {
-            base64string = reader.result.split(',')[1]
+            const base64string = reader.result.split(',')[1]
             editContactImage = reader.result;
             editContactImageElement.setAttribute("src", reader.result);
             editContactImageElement.style.borderRadius = "50%"
@@ -9041,7 +11509,1018 @@ const allUsers = await getAllUsers();
 
         return editContactImageObject
     // })
+};
+
+async function mobileHandleEditContactUploadImageInput() {
+
+    async function createImageFile() {
+    const editContactImageElement = document.querySelector("#mobile-edit-contact-image")
+    const editContactImageUrl = editContactImageElement.getAttribute("src")
+    let editContactImageFile;
+        return fetch(editContactImageUrl)
+            .then(response => response.blob()) // Get the image as a Blob
+            .then(async (blob) => {
+            // Now 'blob' contains the image data as a Blob object
+            // You can then create a File object from the blob if necessary:
+            const filename = editContactImageUrl.substring(editContactImageUrl.lastIndexOf('/') + 1); // Extract filename from URL
+            editContactImageFile = new File([blob], filename, { type: blob.type });
+
+            console.log(editContactImageFile); // This is your image file object
+
+            return editContactImageFile
+        })
+    }
+
+    async function base64ToFile(base64DataUrl, filename) {
+  // 1. Fetch the data URL and convert to a Blob
+  const response = await fetch(base64DataUrl);
+  const blob = await response.blob();
+
+  // 2. Create a File object from the Blob
+  // The 'type' is automatically inferred by the browser from the data URL's MIME type
+  const file = new File([blob], filename, { type: blob.type });
+
+  return file;
 }
+
+let imageFile;
+
+
+    if (imageFile === undefined) {
+       imageFile = await createImageFile()
+    } else {
+       imageFile = await base64ToFile(editContactImageElement.getAttribute("src"), editContactImageElement.getAttribute("name"))
+    }
+        
+    // newContactAddPhotoInputElement.value = ""
+
+    return imageFile
+};
+
+async function handleMobileEditContactFirstNameInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact = await getUserContact(user_id, contact_id);
+
+    const editContactFirstNameElement = document.querySelector("#mobile-edit-contact-firstname");
+
+    const editContactFirstnameObj = {
+        firstname: editContactFirstNameElement.value,
+        lastname: contact.lastname,
+        gender: contact.gender,
+        birthday: contact.birthday,
+        organization: contact.organization,
+        role: contact.organization_role,
+        favorite: contact.favorite,
+        notes: contact.notes
+    };
+
+    return editContactFirstnameObj
+};
+
+async function handleMobileEditContactLastNameInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact = await getUserContact(user_id, contact_id);
+
+    const editContactLastNameElement = document.querySelector("#mobile-edit-contact-lastname");
+
+    const editContactLastNameObj = {
+        firstname: contact.firstname,
+        lastname: editContactLastNameElement.value,
+        gender: contact.gender,
+        birthday: contact.birthday,
+        organization: contact.organization,
+        role: contact.organization_role,
+        favorite: contact.favorite,
+        notes: contact.notes
+    };
+
+    return editContactLastNameObj; 
+};
+
+async function handleMobileEditContactGenderInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact = await getUserContact(user_id, contact_id);
+
+    const editContactGenderElement = document.querySelector("#mobile-edit-contact-gender");
+
+    const editContactGenderObj = {
+        firstname: contact.firstname,
+        lastname: contact.lastname,
+        gender: editContactGenderElement.value,
+        birthday: contact.birthday,
+        organization: contact.organization,
+        role: contact.organization_role,
+        favorite: contact.favorite,
+        notes: contact.notes
+    };
+
+    return editContactGenderObj; 
+};
+
+async function handleMobileEditContactBirthdayInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact = await getUserContact(user_id, contact_id);
+
+    const editContactBirthdayElement = document.querySelector("#mobile-edit-contact-birthday");
+
+    const editContactBirthdayObj = {
+        firstname: contact.firstname,
+        lastname: contact.lastname,
+        gender: contact.gender,
+        birthday: editContactBirthdayElement.value,
+        organization: contact.organization,
+        role: contact.organization_role,
+        favorite: contact.favorite,
+        notes: contact.notes
+    };
+
+    return editContactBirthdayObj;   
+};
+
+async function handleMobileEditContactEmailLabelInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+    const contact = await getUserContact(user_id, contact_id);
+
+    const contactEmailAddresses = await getAContactEmailAddresses(user_id, contact_id);
+
+    const selectEditContactEmailElement = document.querySelector("#mobile-select-edit-contact-email");
+    const selectedEditContactEmailOptionIndex = selectEditContactEmailElement.selectedIndex;
+    const selectedEditContactEmailOptionElement = selectEditContactEmailElement.options[selectedEditContactEmailOptionIndex];
+    const selectedEditContactEmailOptionElementId = selectedEditContactEmailOptionElement.getAttribute("id");
+    console.log(selectedEditContactEmailOptionElement)
+
+    const editContactEmailLabelCurrentValueElement = document.querySelector("#mobile-edit-contact-email-label-current-value");
+    editContactEmailLabelCurrentValueElement.value = selectEditContactEmailElement.value
+
+    const editContactEmailLabelSelect = document.querySelector("#mobile-edit-contact-email-label-select");
+    const editContactEmailLabelSelectInputSelectedIndex = editContactEmailLabelSelect.selectedIndex;
+    const editContactEmailLabelInputElement = document.querySelector("#mobile-edit-contact-email-label-input");
+    const editContactEmailLabelSecondInputElement = document.querySelector("#mobile-edit-contact-email-label-second-input");
+    let emailAddressLabel = '';
+    // const createNewContactEmailInputElement = document.querySelector("#create-new-contact-email-input")
+    // const emailAddress = createNewContactEmailInputElement.value;
+
+    if (editContactEmailLabelSelectInputSelectedIndex !== -1 && editContactEmailLabelSelect.style.display !== "none") {
+        emailAddressLabel = editContactEmailLabelSelect.options[editContactEmailLabelSelectInputSelectedIndex].text;
+    } else {
+        emailAddressLabel = editContactEmailLabelSecondInputElement.value;
+    };
+
+    // console.log(selectedEditContactEmailOptionElementId)
+
+    let emailaddress;
+
+    for (let i = 0; i < contactEmailAddresses.length; i++) {
+        // console.log(contactEmailAddresses[i].emailid.toString())
+        // console.log(selectedEditContactEmailOptionElementId)
+        if (contactEmailAddresses[i].emailid.toString() === selectedEditContactEmailOptionElementId) {
+            emailaddress = contactEmailAddresses[i].emailaddress;
+        }
+    }
+
+    let newContactEmailLabelObj = {
+        userId: user_id,
+        contactId: contact_id,
+        emailId: selectedEditContactEmailOptionElementId,
+        emailaddresslabel: emailAddressLabel,
+        emailaddress: emailaddress
+    };
+
+    if (newContactEmailLabelObj.emailaddresslabel === '') {
+        alert("Please enter a label before updating.");
+        return;
+    };
+
+    return newContactEmailLabelObj;
+};
+
+async function handleMobileAddNewContactEmailInput(event) {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+    const contact = await getUserContact(user_id, contact_id);
+
+    const contactEmailAddresses = await getAContactEmailAddresses(user_id, contact_id);
+
+    const createNewContactEmailLabelSelect = document.querySelector("#mobile-create-new-contact-email-label-select");
+    const createNewContactEmailLabelSelectInputSelectedIndex = createNewContactEmailLabelSelect.selectedIndex;
+    const createNewContactEmailLabelInputElement = document.querySelector("#mobile-create-new-contact-email-label-input");
+    const createNewContactEmailLabelSecondInputElement = document.querySelector("#mobile-create-new-contact-email-label-second-input");
+    let emailAddressLabel = '';
+    const createNewContactEmailInputElement = document.querySelector("#mobile-create-new-contact-email-input")
+    const emailAddress = createNewContactEmailInputElement.value;
+
+    if (createNewContactEmailLabelSelectInputSelectedIndex !== -1 && createNewContactEmailLabelSelect.style.display !== "none") {
+        emailAddressLabel = createNewContactEmailLabelSelect.options[createNewContactEmailLabelSelectInputSelectedIndex].text;
+    } else {
+        emailAddressLabel = createNewContactEmailLabelSecondInputElement.value;
+    };
+
+    let contactEmailIdsArr = []
+    for (let i = 0; i < contactEmailAddresses.length; i++) {
+        contactEmailIdsArr.push(contactEmailAddresses[i].emailid)
+    };
+
+    let maxId = -Infinity;
+    for (let i = 0; i < contactEmailIdsArr.length; i++) {
+        if (contactEmailIdsArr[i] > maxId) {
+            maxId = contactEmailIdsArr[i];
+        }
+    };
+
+    if (maxId === -Infinity) {
+        maxId = 0
+    };
+
+    const newContactEmailObj = {
+        userId: user_id,
+        contactId: contact_id,
+        emailId: maxId + 1,
+        emailaddresslabel: emailAddressLabel,
+        emailaddress: emailAddress
+    };
+
+    return newContactEmailObj
+};
+
+async function handleMobileUpdateContactEmailInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+
+
+    const updateContactEmailLabelSelect = document.querySelector("#mobile-select-edit-contact-email");
+    const updateContactEmailLabelSelectInputSelectedIndex = updateContactEmailLabelSelect.selectedIndex;
+    let emailAddressLabel = '';
+    let emailId;
+
+    if (updateContactEmailLabelSelectInputSelectedIndex !== -1) {
+        emailAddressLabel = updateContactEmailLabelSelect.options[updateContactEmailLabelSelectInputSelectedIndex].text;
+        emailId = updateContactEmailLabelSelect.options[updateContactEmailLabelSelectInputSelectedIndex].getAttribute("id")
+    };
+
+    const editContactEmailAddressElement = document.querySelector("#mobile-edit-contact-emailaddress");
+    const editContactEmailAddressValue = editContactEmailAddressElement.value;
+
+
+     const editContactEmailObj = {
+        userId: user_id,
+        contactId: contact_id,
+        emailid: emailId,
+        emailaddresslabel: emailAddressLabel,
+        emailaddress: editContactEmailAddressValue
+    };
+
+    // console.log(editContactEmailObj)
+
+    return editContactEmailObj
+};
+
+async function handleMobileDeleteContactEmail() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+
+    const updateContactEmailLabelSelect = document.querySelector("#mobile-select-edit-contact-email");
+    const updateContactEmailLabelSelectInputSelectedIndex = updateContactEmailLabelSelect.selectedIndex;
+    let emailAddressLabel = '';
+    let emailAddressId;
+
+    if (updateContactEmailLabelSelectInputSelectedIndex !== -1) {
+        emailAddressLabel = updateContactEmailLabelSelect.options[updateContactEmailLabelSelectInputSelectedIndex].text;
+        emailAddressId = updateContactEmailLabelSelect.options[updateContactEmailLabelSelectInputSelectedIndex].getAttribute("id")
+    };
+
+    const editContactEmailAddressElement = document.querySelector("#mobile-edit-contact-emailaddress");
+    const editContactEmailAddressValue = editContactEmailAddressElement.value
+
+      const deleteContactEmailObj = {
+        userId: user_id,
+        contactId: contact_id,
+        emailAddressId: emailAddressId,
+        emailaddresslabel: emailAddressLabel,
+        emailaddress: editContactEmailAddressValue
+    };
+
+    console.log(deleteContactEmailObj)
+
+    return deleteContactEmailObj
+};
+
+async function handleMobileEditContactPhoneNumberLabelInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+    const contact = await getUserContact(user_id, contact_id);
+
+    const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+
+    const selectEditContactPhoneNumberElement = document.querySelector("#mobile-select-edit-contact-phonenumber");
+    const selectedEditContactPhoneNumberOptionIndex = selectEditContactPhoneNumberElement.selectedIndex;
+    const selectedEditContactPhoneNumberOptionElement = selectEditContactPhoneNumberElement.options[selectedEditContactPhoneNumberOptionIndex];
+    const selectedEditContactPhoneNumberOptionElementId = selectedEditContactPhoneNumberOptionElement.getAttribute("id");
+    console.log(selectedEditContactPhoneNumberOptionElement)
+
+    const editContactPhoneNumberLabelCurrentValueElement = document.querySelector("#mobile-edit-contact-phonenumber-label-current-value");
+    editContactPhoneNumberLabelCurrentValueElement.value = selectEditContactPhoneNumberElement.value
+
+    const editContactPhoneNumberLabelSelect = document.querySelector("#mobile-edit-contact-phonenumber-label-select");
+    const editContactPhoneNumberLabelSelectInputSelectedIndex = editContactPhoneNumberLabelSelect.selectedIndex;
+    const editContactPhoneNumberLabelInputElement = document.querySelector("#mobile-edit-contact-phonenumber-label-input");
+    const editContactPhoneNumberLabelSecondInputElement = document.querySelector("#mobile-edit-contact-phonenumber-label-second-input");
+    let phoneNumberLabel = '';
+    // const createNewContactEmailInputElement = document.querySelector("#create-new-contact-email-input")
+    // const emailAddress = createNewContactEmailInputElement.value;
+
+    if (editContactPhoneNumberLabelSelectInputSelectedIndex !== -1 && editContactPhoneNumberLabelSelect.style.display !== "none") {
+        phoneNumberLabel = editContactPhoneNumberLabelSelect.options[editContactPhoneNumberLabelSelectInputSelectedIndex].text;
+    } else {
+        phoneNumberLabel = editContactPhoneNumberLabelSecondInputElement.value;
+    };
+
+    // console.log(selectedEditContactEmailOptionElementId)
+
+    let phonenumber;
+
+    for (let i = 0; i < contactPhoneNumbers.length; i++) {
+        // console.log(contactPhoneNumbers[i].emailid.toString())
+        // console.log(selectedEditContactEmailOptionElementId)
+        if (contactPhoneNumbers[i].phonenumberid.toString() === selectedEditContactPhoneNumberOptionElementId) {
+            phonenumber = contactPhoneNumbers[i].phonenumber;
+        }
+    }
+
+    let newContactPhoneNumberLabelObj = {
+        userId: user_id,
+        contactId: contact_id,
+        phoneNumberId: selectedEditContactPhoneNumberOptionElementId,
+        phonenumberlabel: phoneNumberLabel,
+        phonenumber: phonenumber
+    };
+
+    console.log(newContactPhoneNumberLabelObj)
+
+    return newContactPhoneNumberLabelObj
+};
+
+async function handleMobileEditContactAddressLabelInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+    const contact = await getUserContact(user_id, contact_id);
+
+    const contactAddresses = await getAContactAddress(user_id, contact_id);
+
+    const selectEditContactAddressElement = document.querySelector("#mobile-select-edit-contact-address");
+    const selectedEditContactAddressOptionIndex = selectEditContactAddressElement.selectedIndex;
+    const selectedEditContactAddressOptionElement = selectEditContactAddressElement.options[selectedEditContactAddressOptionIndex];
+    const selectedEditContactAddressOptionElementId = selectedEditContactAddressOptionElement.getAttribute("id");
+    console.log(selectedEditContactAddressOptionElement)
+
+    const editContactAddressLabelCurrentValueElement = document.querySelector("#mobile-edit-contact-address-label-current-value");
+    editContactAddressLabelCurrentValueElement.value = selectEditContactAddressElement.value
+
+    const editContactAddressLabelSelect = document.querySelector("#mobile-edit-contact-address-label-select");
+    const editContactAddressLabelSelectInputSelectedIndex = editContactAddressLabelSelect.selectedIndex;
+    const editContactAddressLabelInputElement = document.querySelector("#mobile-edit-contact-address-label-input");
+    const editContactAddressLabelSecondInputElement = document.querySelector("#mobile-edit-contact-address-label-second-input");
+    let addressLabel = '';
+    // const createNewContactEmailInputElement = document.querySelector("#create-new-contact-email-input")
+    // const emailAddress = createNewContactEmailInputElement.value;
+
+    if (editContactAddressLabelSelectInputSelectedIndex !== -1 && editContactAddressLabelSelect.style.display !== "none") {
+        addressLabel = editContactAddressLabelSelect.options[editContactAddressLabelSelectInputSelectedIndex].text;
+    } else {
+        addressLabel = editContactAddressLabelSecondInputElement.value;
+    };
+
+    // console.log(selectedEditContactEmailOptionElementId)
+
+    let address;
+
+    for (let i = 0; i < contactAddresses.length; i++) {
+        // console.log(contactAddresses[i].emailid.toString())
+        // console.log(selectedEditContactEmailOptionElementId)
+        if (contactAddresses[i].addressid.toString() === selectedEditContactAddressOptionElementId) {
+            address = contactAddresses[i].address;
+        }
+    }
+
+    let newContactAddressLabelObj = {
+        userId: user_id,
+        contactId: contact_id,
+        addressId: selectedEditContactAddressOptionElementId,
+        addresslabel: addressLabel,
+        address: address
+    };
+
+    console.log(newContactAddressLabelObj)
+
+    return newContactAddressLabelObj
+};
+
+async function handleMobileAddNewContactPhoneNumberInput(event) {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+    const contact = await getUserContact(user_id, contact_id);
+
+    console.log(contact_id)
+
+    const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+    console.log(contactPhoneNumbers)
+
+    const createNewContactPhoneNumberLabelSelect = document.querySelector("#mobile-create-new-contact-phonenumber-label-select");
+    const createNewContactPhoneNumberLabelSelectInputSelectedIndex = createNewContactPhoneNumberLabelSelect.selectedIndex;
+    const createNewContactPhoneNumberLabelInputElement = document.querySelector("#mobile-create-new-contact-phonenumber-label-input");
+    const createNewContactPhoneNumberLabelSecondInputElement = document.querySelector("#mobile-create-new-contact-phonenumber-label-second-input");
+    let phoneNumberLabel = '';
+    const createNewContactPhoneNumberInputElement = document.querySelector("#mobile-create-new-contact-phonenumber-input")
+    const phoneNumber = formatPhoneNumberForData(createNewContactPhoneNumberInputElement);
+    console.log(phoneNumber)
+
+    if (createNewContactPhoneNumberLabelSelectInputSelectedIndex !== -1 && createNewContactPhoneNumberLabelSelect.style.display !== "none") {
+        phoneNumberLabel = createNewContactPhoneNumberLabelSelect.options[createNewContactPhoneNumberLabelSelectInputSelectedIndex].text;
+    } else {
+        phoneNumberLabel = createNewContactPhoneNumberLabelSecondInputElement.value;
+    };
+
+    let contactPhoneNumberIdsArr = [];
+    for (let i = 0; i < contactPhoneNumbers.length; i++) {
+        contactPhoneNumberIdsArr.push(contactPhoneNumbers[i].phonenumberid)
+    };
+
+    let maxId = -Infinity;
+    for (let i = 0; i < contactPhoneNumberIdsArr.length; i++) {
+        if (contactPhoneNumberIdsArr[i] > maxId) {
+            maxId = contactPhoneNumberIdsArr[i];
+        }
+    };
+
+    if (maxId === -Infinity) {
+        maxId = 0
+    };
+
+    const newContactPhoneNumberObj = {
+        userId: user_id,
+        contactId: contact_id,
+        phonenumberId: maxId + 1,
+        phonenumberlabel: phoneNumberLabel,
+        phonenumber: phoneNumber
+    };
+
+    return newContactPhoneNumberObj;
+};
+
+async function handleMobileUpdateContactPhoneNumberInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1]);
+
+    
+    const updateContactPhoneNumberLabelSelect = document.querySelector("#mobile-select-edit-contact-phonenumber");
+    const updateContactPhoneNumberLabelSelectInputSelectedIndex = updateContactPhoneNumberLabelSelect.selectedIndex;
+    let phoneNumberLabel = '';
+    let phoneNumberId;
+
+    if (updateContactPhoneNumberLabelSelectInputSelectedIndex !== -1) {
+        phoneNumberLabel = updateContactPhoneNumberLabelSelect.options[updateContactPhoneNumberLabelSelectInputSelectedIndex].text;
+        phoneNumberId = updateContactPhoneNumberLabelSelect.options[updateContactPhoneNumberLabelSelectInputSelectedIndex].getAttribute("id");
+    };
+
+    const editContactPhoneNumberElement = document.querySelector("#mobile-edit-contact-phonenumber");
+    const editContactPhoneNumberValue = editContactPhoneNumberElement.value;
+
+     const editContactPhoneNumberObj = {
+        userId: user_id,
+        contactId: contact_id,
+        phonenumberid: phoneNumberId,
+        phonenumberlabel: phoneNumberLabel,
+        phonenumber: editContactPhoneNumberValue
+    };
+
+    console.log(editContactPhoneNumberObj)
+
+    return editContactPhoneNumberObj
+};
+
+async function handleMobileDeleteContactPhoneNumber() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+
+    const updateContactPhoneNumberLabelSelect = document.querySelector("#mobile-select-edit-contact-phonenumber");
+    const updateContactPhoneNumberLabelSelectInputSelectedIndex = updateContactPhoneNumberLabelSelect.selectedIndex;
+    let phoneNumberLabel = '';
+    let phoneNumberId;
+
+    if (updateContactPhoneNumberLabelSelectInputSelectedIndex !== -1) {
+        phoneNumberLabel = updateContactPhoneNumberLabelSelect.options[updateContactPhoneNumberLabelSelectInputSelectedIndex].text;
+        phoneNumberId = updateContactPhoneNumberLabelSelect.options[updateContactPhoneNumberLabelSelectInputSelectedIndex].getAttribute("id")
+    };
+
+    const editContactPhoneNumberElement = document.querySelector("#mobile-edit-contact-phonenumber");
+    const editContactPhoneNumberValue = editContactPhoneNumberElement.value
+
+      const deleteContactPhoneNumberObj = {
+        userId: user_id,
+        contactId: contact_id,
+        phoneNumberId: phoneNumberId,
+        phonenumberlabel: phoneNumberLabel,
+        phonenumber: editContactPhoneNumberValue
+    };
+
+    console.log(deleteContactPhoneNumberObj)
+
+    return deleteContactPhoneNumberObj
+};
+
+async function handleMobileAddNewContactAddressInput(event) {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+    const contact = await getUserContact(user_id, contact_id);
+
+    const contactAddresses = await getAContactAddress(user_id, contact_id);
+
+    const createNewContactAddressLabelSelect = document.querySelector("#mobile-create-new-contact-address-label-select");
+    const createNewContactAddressLabelSelectInputSelectedIndex = createNewContactAddressLabelSelect.selectedIndex;
+    const createNewContactAddressLabelInputElement = document.querySelector("#mobile-create-new-contact-address-label-input");
+    const createNewContactAddressLabelSecondInputElement = document.querySelector("#mobile-create-new-contact-address-label-second-input");
+    let addressLabel = '';
+    const createNewContactAddressInputElement = document.querySelector("#mobile-create-new-contact-address-input")
+    const address = createNewContactAddressInputElement.value;
+
+    if (createNewContactAddressLabelSelectInputSelectedIndex !== -1 && createNewContactAddressLabelSelect.style.display !== "none") {
+        addressLabel = createNewContactAddressLabelSelect.options[createNewContactAddressLabelSelectInputSelectedIndex].text;
+    } else {
+        addressLabel = createNewContactAddressLabelSecondInputElement.value;
+    };
+
+    let contactAddressIdsArr = []
+    for (let i = 0; i < contactAddresses.length; i++) {
+        contactAddressIdsArr.push(contactAddresses[i].addressid)
+    };
+
+    let maxId = -Infinity;
+    for (let i = 0; i < contactAddressIdsArr.length; i++) {
+        if (contactAddressIdsArr[i] > maxId) {
+            maxId = contactAddressIdsArr[i];
+        }
+    };
+
+    if (maxId === -Infinity) {
+        maxId = 0
+    };
+
+    const newContactAddressObj = {
+        userId: user_id,
+        contactId: contact_id,
+        addressId: maxId + 1,
+        addresslabel: addressLabel,
+        address: address
+    };
+
+    return newContactAddressObj
+};
+
+async function handleMobileUpdateContactAddressInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+
+
+    const updateContactAddressLabelSelect = document.querySelector("#mobile-select-edit-contact-address");
+    const updateContactAddressLabelSelectInputSelectedIndex = updateContactAddressLabelSelect.selectedIndex;
+    let addressLabel = '';
+    let addressId;
+
+    if (updateContactAddressLabelSelectInputSelectedIndex !== -1) {
+        addressLabel = updateContactAddressLabelSelect.options[updateContactAddressLabelSelectInputSelectedIndex].text;
+        addressId = updateContactAddressLabelSelect.options[updateContactAddressLabelSelectInputSelectedIndex].getAttribute("id");
+    };
+
+    const editContactAddressElement = document.querySelector("#mobile-edit-contact-address");
+    const editContactAddressValue = editContactAddressElement.value;
+
+
+     const editContactAddressObj = {
+        userId: user_id,
+        contactId: contact_id,
+        addressid: addressId,
+        addresslabel: addressLabel,
+        address: editContactAddressValue
+    };
+
+    return editContactAddressObj;
+};
+
+async function handleMobileDeleteContactAddress() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+
+    const updateContactAddressLabelSelect = document.querySelector("#mobile-select-edit-contact-address");
+    const updateContactAddressLabelSelectInputSelectedIndex = updateContactAddressLabelSelect.selectedIndex;
+    let addressLabel = '';
+    let addressId;
+
+    if (updateContactAddressLabelSelectInputSelectedIndex !== -1) {
+        addressLabel = updateContactAddressLabelSelect.options[updateContactAddressLabelSelectInputSelectedIndex].text;
+        addressId = updateContactAddressLabelSelect.options[updateContactAddressLabelSelectInputSelectedIndex].getAttribute("id");
+    };
+
+    const editContactAddressElement = document.querySelector("#mobile-edit-contact-address");
+    const editContactAddressValue = editContactAddressElement.value
+
+      const deleteContactAddressObj = {
+        userId: user_id,
+        contactId: contact_id,
+        addressId: addressId,
+        addresslabel: addressLabel,
+        address: editContactAddressValue
+    };
+
+    console.log(deleteContactAddressObj)
+
+    return deleteContactAddressObj
+};
+
+async function handleMobileEditContactWebsiteLabelInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+    const contact = await getUserContact(user_id, contact_id);
+
+    const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+    const selectEditContactWebsiteElement = document.querySelector("#mobile-select-edit-contact-website");
+    const selectedEditContactWebsiteOptionIndex = selectEditContactWebsiteElement.selectedIndex;
+    const selectedEditContactWebsiteOptionElement = selectEditContactWebsiteElement.options[selectedEditContactWebsiteOptionIndex];
+    const selectedEditContactWebsiteOptionElementId = selectedEditContactWebsiteOptionElement.getAttribute("id");
+    console.log(selectedEditContactWebsiteOptionElement)
+
+    const editContactWebsiteLabelCurrentValueElement = document.querySelector("#mobile-edit-contact-website-label-current-value");
+    editContactWebsiteLabelCurrentValueElement.value = selectEditContactWebsiteElement.value
+
+    const editContactWebsiteLabelSelect = document.querySelector("#mobile-edit-contact-website-label-select");
+    const editContactWebsiteLabelSelectInputSelectedIndex = editContactWebsiteLabelSelect.selectedIndex;
+    const editContactWebsiteLabelInputElement = document.querySelector("#mobile-edit-contact-website-label-input");
+    const editContactWebsiteLabelSecondInputElement = document.querySelector("#mobile-edit-contact-website-label-second-input");
+    let websiteLabel = '';
+    // const createNewContactEmailInputElement = document.querySelector("#create-new-contact-email-input")
+    // const emailAddress = createNewContactEmailInputElement.value;
+
+    if (editContactWebsiteLabelSelectInputSelectedIndex !== -1 && editContactWebsiteLabelSelect.style.display !== "none") {
+        websiteLabel = editContactWebsiteLabelSelect.options[editContactWebsiteLabelSelectInputSelectedIndex].text;
+    } else {
+        websiteLabel = editContactWebsiteLabelSecondInputElement.value;
+    };
+
+    // console.log(selectedEditContactEmailOptionElementId)
+
+    let website;
+
+    for (let i = 0; i < contactWebsites.length; i++) {
+        // console.log(contactWebsites[i].emailid.toString())
+        // console.log(selectedEditContactEmailOptionElementId)
+        if (contactWebsites[i].websiteid.toString() === selectedEditContactWebsiteOptionElementId) {
+            website = contactWebsites[i].website;
+        }
+    }
+
+    let newContactWebsiteLabelObj = {
+        userId: user_id,
+        contactId: contact_id,
+        websiteId: selectedEditContactWebsiteOptionElementId,
+        websitelabel: websiteLabel,
+        website: website
+    };
+
+    console.log(newContactWebsiteLabelObj)
+
+    return newContactWebsiteLabelObj
+};
+
+async function handleMobileAddNewContactWebsiteInput(event) {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+    const contact = await getUserContact(user_id, contact_id);
+
+    const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+    const createNewContactWebsiteLabelSelect = document.querySelector("#mobile-create-new-contact-website-label-select");
+    const createNewContactWebsiteLabelSelectInputSelectedIndex = createNewContactWebsiteLabelSelect.selectedIndex;
+    const createNewContactWebsiteLabelInputElement = document.querySelector("#mobile-create-new-contact-website-label-input");
+    const createNewContactWebsiteLabelSecondInputElement = document.querySelector("#mobile-create-new-contact-website-label-second-input");
+    let websiteLabel = '';
+    const createNewContactWebsiteInputElement = document.querySelector("#mobile-create-new-contact-website-input")
+    const website = createNewContactWebsiteInputElement.value;
+
+    if (createNewContactWebsiteLabelSelectInputSelectedIndex !== -1 && createNewContactWebsiteLabelSelect.style.display !== "none") {
+        websiteLabel = createNewContactWebsiteLabelSelect.options[createNewContactWebsiteLabelSelectInputSelectedIndex].text;
+    } else {
+        websiteLabel = createNewContactWebsiteLabelSecondInputElement.value;
+    };
+
+    let contactWebsitesIdsArr = []
+    for (let i = 0; i < contactWebsites.length; i++) {
+        contactWebsitesIdsArr.push(contactWebsites[i].websiteid)
+    };
+
+    let maxId = -Infinity;
+    for (let i = 0; i < contactWebsitesIdsArr.length; i++) {
+        if (contactWebsitesIdsArr[i] > maxId) {
+            maxId = contactWebsitesIdsArr[i];
+        }
+    };
+
+    if (maxId === -Infinity) {
+        maxId = 0
+    };
+
+    const newContactWebsiteObj = {
+        userId: user_id,
+        contactId: contact_id,
+        websiteId: maxId + 1,
+        websitelabel: websiteLabel,
+        website: website
+    };
+
+    return newContactWebsiteObj
+};
+
+async function handleMobileUpdateContactWebsiteInput() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+
+    const updateContactWebsiteLabelSelect = document.querySelector("#mobile-select-edit-contact-website");
+    const updateContactWebsiteLabelSelectInputSelectedIndex = updateContactWebsiteLabelSelect.selectedIndex;
+    let websiteLabel = '';
+    let websiteId;
+
+    if (updateContactWebsiteLabelSelectInputSelectedIndex !== -1) {
+        websiteLabel = updateContactWebsiteLabelSelect.options[updateContactWebsiteLabelSelectInputSelectedIndex].text;
+        websiteId = updateContactWebsiteLabelSelect.options[updateContactWebsiteLabelSelectInputSelectedIndex].getAttribute("id")
+    };
+
+    const editContactWebsiteElement = document.querySelector("#mobile-edit-contact-social-media");
+    const editContactWebsiteValue = editContactWebsiteElement.value;
+
+
+     const editContactWebsiteObj = {
+        userId: user_id,
+        contactId: contact_id,
+        websiteid: websiteId,
+        websitelabel: websiteLabel,
+        website: editContactWebsiteValue
+    };
+
+    return editContactWebsiteObj;
+};
+
+async function handleMobileDeleteContactWebsite() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const contact_id = Number(urlBeforeQuery.split('contact_')[1])
+
+    const updateContactWebsiteLabelSelect = document.querySelector("#mobile-select-edit-contact-website");
+    const updateContactWebsiteLabelSelectInputSelectedIndex = updateContactWebsiteLabelSelect.selectedIndex;
+    let websiteLabel = '';
+    let websiteId;
+
+    if (updateContactWebsiteLabelSelectInputSelectedIndex !== -1) {
+        websiteLabel = updateContactWebsiteLabelSelect.options[updateContactWebsiteLabelSelectInputSelectedIndex].text;
+        websiteId = updateContactWebsiteLabelSelect.options[updateContactWebsiteLabelSelectInputSelectedIndex].getAttribute("id")
+    };
+
+    const editContactWebsiteElement = document.querySelector("#mobile-edit-contact-social-media");
+    const editContactWebsiteValue = editContactWebsiteElement.value
+
+      const deleteContactWebsiteObj = {
+        userId: user_id,
+        contactId: contact_id,
+        websiteId: websiteId,
+        websitelabel: websiteLabel,
+        website: editContactWebsiteValue
+    };
+
+    console.log(deleteContactWebsiteObj)
+
+    return deleteContactWebsiteObj
+};
 
 async function handleEditContactInput() {
 const allUsers = await getAllUsers();
@@ -9094,7 +12573,7 @@ const allUsers = await getAllUsers();
     return editContactObject
 };
 
-async function handleEditContactFirstNameInput() {
+async function handleMobileEditContactOrganizationInput() {
     const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
     let matchingUser;
@@ -9110,134 +12589,7 @@ async function handleEditContactFirstNameInput() {
     // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
     const contact = await getUserContact(user_id, contact_id);
 
-    const editContactFirstNameElement = document.querySelector("#edit-contact-firstname");
-
-    const editContactFirstnameObj = {
-        firstname: editContactFirstNameElement.value,
-        lastname: contact.lastname,
-        gender: contact.gender,
-        birthday: contact.birthday,
-        organization: contact.organization,
-        role: contact.organization_role,
-        favorite: contact.favorite,
-        notes: contact.notes
-    };
-
-    return editContactFirstnameObj
-};
-
-async function handleEditContactLastNameInput() {
-    const allUsers = await getAllUsers();
-    const sessionId = sessionStorage.getItem("user");
-    let matchingUser;
-    for (let i = 0; i < allUsers.length; i++) {
-        if (allUsers[i].session_id === sessionId) {
-            matchingUser = allUsers[i]
-        }
-    }
-    const user_id = matchingUser.user_id;
-    const url = window.location.href.toString()
-    const urlBeforeQuery = url.split('?')[0];
-    const contact_id = urlBeforeQuery.split('contact_')[1]
-    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
-    const contact = await getUserContact(user_id, contact_id);
-
-    const editContactLastNameElement = document.querySelector("#edit-contact-lastname");
-
-    const editContactLastNameObj = {
-        firstname: contact.firstname,
-        lastname: editContactLastNameElement.value,
-        gender: contact.gender,
-        birthday: contact.birthday,
-        organization: contact.organization,
-        role: contact.organization_role,
-        favorite: contact.favorite,
-        notes: contact.notes
-    };
-
-    return editContactLastNameObj; 
-};
-
-async function handleEditContactGenderInput() {
-    const allUsers = await getAllUsers();
-    const sessionId = sessionStorage.getItem("user");
-    let matchingUser;
-    for (let i = 0; i < allUsers.length; i++) {
-        if (allUsers[i].session_id === sessionId) {
-            matchingUser = allUsers[i]
-        }
-    }
-    const user_id = matchingUser.user_id;
-    const url = window.location.href.toString()
-    const urlBeforeQuery = url.split('?')[0];
-    const contact_id = urlBeforeQuery.split('contact_')[1]
-    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
-    const contact = await getUserContact(user_id, contact_id);
-
-    const editContactGenderElement = document.querySelector("#edit-contact-gender");
-
-    const editContactGenderObj = {
-        firstname: contact.firstname,
-        lastname: contact.lastname,
-        gender: editContactGenderElement.value,
-        birthday: contact.birthday,
-        organization: contact.organization,
-        role: contact.organization_role,
-        favorite: contact.favorite,
-        notes: contact.notes
-    };
-
-    return editContactGenderObj; 
-}
-async function handleEditContactBirthdayInput() {
-    const allUsers = await getAllUsers();
-    const sessionId = sessionStorage.getItem("user");
-    let matchingUser;
-    for (let i = 0; i < allUsers.length; i++) {
-        if (allUsers[i].session_id === sessionId) {
-            matchingUser = allUsers[i]
-        }
-    }
-    const user_id = matchingUser.user_id;
-    const url = window.location.href.toString()
-    const urlBeforeQuery = url.split('?')[0];
-    const contact_id = urlBeforeQuery.split('contact_')[1]
-    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
-    const contact = await getUserContact(user_id, contact_id);
-
-    const editContactBirthdayElement = document.querySelector("#edit-contact-birthday");
-
-    const editContactBirthdayObj = {
-        firstname: contact.firstname,
-        lastname: contact.lastname,
-        gender: contact.gender,
-        birthday: editContactBirthdayElement.value,
-        organization: contact.organization,
-        role: contact.organization_role,
-        favorite: contact.favorite,
-        notes: contact.notes
-    };
-
-    return editContactBirthdayObj;   
-};
-
-async function handleEditContactOrganizationInput() {
-    const allUsers = await getAllUsers();
-    const sessionId = sessionStorage.getItem("user");
-    let matchingUser;
-    for (let i = 0; i < allUsers.length; i++) {
-        if (allUsers[i].session_id === sessionId) {
-            matchingUser = allUsers[i]
-        }
-    }
-    const user_id = matchingUser.user_id;
-    const url = window.location.href.toString()
-    const urlBeforeQuery = url.split('?')[0];
-    const contact_id = urlBeforeQuery.split('contact_')[1]
-    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
-    const contact = await getUserContact(user_id, contact_id);
-
-    const editContactOrganizationElement = document.querySelector("#edit-contact-organization");
+    const editContactOrganizationElement = document.querySelector("#mobile-edit-contact-organization");
 
     const editContactOrganizationObj = {
         firstname: contact.firstname,
@@ -9251,9 +12603,9 @@ async function handleEditContactOrganizationInput() {
     };
 
     return editContactOrganizationObj;   
-    
-}
-async function handleEditContactOrganizationRoleInput() {
+};
+
+async function handleMobileEditContactOrganizationRoleInput() {
     const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
     let matchingUser;
@@ -9269,7 +12621,7 @@ async function handleEditContactOrganizationRoleInput() {
     // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
     const contact = await getUserContact(user_id, contact_id);
 
-    const editContactOrganizationRoleElement = document.querySelector("#edit-contact-organization-role");
+    const editContactOrganizationRoleElement = document.querySelector("#mobile-edit-contact-organization-role");
 
     const editContactOrganizationRoleObj = {
         firstname: contact.firstname,
@@ -9285,7 +12637,7 @@ async function handleEditContactOrganizationRoleInput() {
     return editContactOrganizationRoleObj;
 };
 
-async function handleEditContactNotesInput() {
+async function handleMobileEditContactNotesInput() {
     const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
     let matchingUser;
@@ -9301,7 +12653,7 @@ async function handleEditContactNotesInput() {
     // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
     const contact = await getUserContact(user_id, contact_id);
 
-    const editContactNotesElement = document.querySelector("#edit-contact-notes");
+    const editContactNotesElement = document.querySelector("#mobile-edit-contact-notes");
 
     const editContactNotesRoleObj = {
         firstname: contact.firstname,
@@ -9315,7 +12667,7 @@ async function handleEditContactNotesInput() {
     };
 
     return editContactNotesRoleObj;  
-}
+};
 
 async function handleMobileEditContactInput() {
 const allUsers = await getAllUsers();
@@ -9342,7 +12694,7 @@ const allUsers = await getAllUsers();
     const editContactPhoneNumberElement = document.querySelector("#mobile-edit-contact-phonenumber");
     const editContactAddressElement = document.querySelector("#mobile-edit-contact-address");
     const editContactOrganizationElement = document.querySelector("#mobile-edit-contact-organization");
-    const editContactRoleElement = document.querySelector("#mobile-edit-contact-role");
+    const editContactRoleElement = document.querySelector("#mobile-edit-contact-organization-role");
     const editContactSocialMediaElement = document.querySelector("#mobile-edit-contact-social-media");
     const editContactNotesElement = document.querySelector("#mobile-edit-contact-notes")
 
@@ -16699,6 +20051,50 @@ async function putContactImage() {
          window.location.reload();
 };
 
+async function mobilePutContactImage() {
+    const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+
+    console.log(contact_id)
+
+    const imageFile = await mobileHandleEditContactUploadImageInput();
+    console.log(imageFile)
+
+        //   if (imageFile) {
+            const formData = new FormData();
+            formData.append('id', contact_id)
+            formData.append('editContactAddPhoto', imageFile); // 'image' matches the input name
+
+            try {
+                const response = await fetch(`/contact_images/${user_id}/${contact_id}`, {
+                    method: 'PUT',
+                    body: formData,
+                });
+                const result = await response.json();
+                console.log(result);
+            } catch (error) {
+                console.error('Error uploading image:', error);
+            }
+        // }
+
+         const editContactAddPhotoInputElement = document.querySelector("#edit-contact-add-photo");
+         editContactAddPhotoInputElement.value = "";
+
+         alert("Updated contact image.")
+         window.location.reload();
+};
+
 async function postNewContactEmailAddress() {
     const newContactObj = await handleNewContactInput();
 
@@ -16885,8 +20281,65 @@ async function updateContactEmailAddress() {
     window.location.reload();
 };
 
+async function mobileUpdateContactEmailAddress() {
+    const editContactEmailObj = await handleMobileUpdateContactEmailInput();
+
+    const userid = editContactEmailObj.userId;
+    const contactid = editContactEmailObj.contactId;
+    const emailid = editContactEmailObj.emailid;
+    const emailAddressLabel = editContactEmailObj.emailaddresslabel;
+    const emailaddress = editContactEmailObj.emailaddress;
+
+    if (emailaddress === "") {
+        alert("Please add another email address before updating.");
+        return
+    }
+
+    const body = { userid, contactid, emailid, emailAddressLabel, emailaddress };
+    try {
+        const response = await fetch(`/contactEmailAddresses/${userid}/${contactid}/${emailid}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Updated contact email address");
+    window.location.reload();
+};
+
 async function updateContactEmailAddressLabel() {
     const editContactEmailLabelObj = await handleEditContactEmailLabelInput();
+
+    console.log(editContactEmailLabelObj)
+
+    const userid = editContactEmailLabelObj.userId;
+    const contactid = editContactEmailLabelObj.contactId;
+    const emailid = editContactEmailLabelObj.emailId;
+    const emailAddressLabel = editContactEmailLabelObj.emailaddresslabel;
+    const emailaddress = editContactEmailLabelObj.emailaddress;
+
+    const body = { userid, contactid, emailid, emailAddressLabel, emailaddress };
+    try {
+        const response = await fetch(`/contactEmailAddresses/${userid}/${contactid}/${emailid}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Updated contact's email label.")
+    window.location.reload()
+};
+
+async function mobileUpdateContactEmailAddressLabel() {
+    const editContactEmailLabelObj = await handleMobileEditContactEmailLabelInput();
 
     console.log(editContactEmailLabelObj)
 
@@ -16937,6 +20390,31 @@ async function deleteContactEmailAddresses() {
     // window.location.reload();
 };
 
+async function mobileDeleteContactEmailAddresses() {
+    const deleteContactEmailObj = await handleMobileDeleteContactEmail();
+
+    const userid = deleteContactEmailObj.userId;
+    const contactid = deleteContactEmailObj.contactId;
+    const emailId = deleteContactEmailObj.emailAddressId;
+    const emailAddressLabel = deleteContactEmailObj.emailaddresslabel;
+    const emailaddress = deleteContactEmailObj.emailaddress;
+
+    const body = { userid, contactid };
+    try {
+        const response = await fetch(`/contactEmailAddresses/${userid}/${contactid}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    // alert("Removed contact email address.");
+    // window.location.reload();
+};
+
 async function deleteContactEmailAddress() {
     const deleteContactEmailObj = await handleDeleteContactEmail();
 
@@ -16962,8 +20440,65 @@ async function deleteContactEmailAddress() {
     window.location.reload();
 };
 
+async function mobileDeleteContactEmailAddress() {
+    const deleteContactEmailObj = await handleMobileDeleteContactEmail();
+
+    const userid = deleteContactEmailObj.userId;
+    const contactid = deleteContactEmailObj.contactId;
+    const emailId = deleteContactEmailObj.emailAddressId;
+    const emailAddressLabel = deleteContactEmailObj.emailaddresslabel;
+    const emailaddress = deleteContactEmailObj.emailaddress;
+
+    const body = { userid, contactid, emailId, emailAddressLabel, emailaddress };
+    try {
+        const response = await fetch(`/contactEmailAddresses/${userid}/${contactid}/${emailId}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Removed contact email address.");
+    window.location.reload();
+};
+
 async function postAddNewContactEmailAddress() {
     const newContactEmailObj = await handleAddNewContactEmailInput();
+
+    const user_id = newContactEmailObj.userId;
+    const contact_id = newContactEmailObj.contactId;
+    const email_id = newContactEmailObj.emailId;
+    const emailAddressLabel = newContactEmailObj.emailaddresslabel;
+    const emailaddress = newContactEmailObj.emailaddress;
+
+    const contactEmailAddresses = await getAContactEmailAddresses(user_id, contact_id)
+
+    if (contactEmailAddresses.length === 6) {
+        alert("Contact's cannot have more than six emails listed.");
+        return
+    }
+
+    const body = { user_id, contact_id, email_id, emailAddressLabel, emailaddress };
+    try {
+        const response = await fetch(`/contactEmailAddresses`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Added new emailaddress for contact.")
+    window.location.reload()
+};
+
+async function mobilePostAddNewContactEmailAddress() {
+    const newContactEmailObj = await handleMobileAddNewContactEmailInput();
 
     const user_id = newContactEmailObj.userId;
     const contact_id = newContactEmailObj.contactId;
@@ -17026,6 +20561,38 @@ async function postAddNewContactPhoneNumber() {
     window.location.reload();
 };
 
+async function mobilePostAddNewContactPhoneNumber() {
+    const newContactPhoneNumberObj = await handleMobileAddNewContactPhoneNumberInput();
+
+    const user_id = newContactPhoneNumberObj.userId;
+    const contact_id = newContactPhoneNumberObj.contactId;
+    const phonenumber_id = newContactPhoneNumberObj.phonenumberId;
+    const phoneNumberLabel = newContactPhoneNumberObj.phonenumberlabel;
+    const phonenumber = newContactPhoneNumberObj.phonenumber;
+
+    const contactPhoneNumbers = await getAContactPhoneNumber(user_id, contact_id);
+
+    if (contactPhoneNumbers.length === 6) {
+        alert("Contacts cannot have more than six phone numbers listed.");
+        return
+    }
+
+    const body = { user_id, contact_id, phonenumber_id, phoneNumberLabel, phonenumber };
+    try {
+        const response = await fetch(`/contactPhoneNumbers`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Added new phone number for contact.");
+    window.location.reload();
+};
+
 async function updateContactPhoneNumberLabel() {
     const editContactPhoneNumberLabelObj = await handleEditContactPhoneNumberLabelInput();
 
@@ -17053,9 +20620,65 @@ async function updateContactPhoneNumberLabel() {
     window.location.reload()
 };
 
+async function mobileUpdateContactPhoneNumberLabel() {
+    const editContactPhoneNumberLabelObj = await handleMobileEditContactPhoneNumberLabelInput();
+
+    console.log(editContactPhoneNumberLabelObj)
+
+    const userid = editContactPhoneNumberLabelObj.userId;
+    const contactid = editContactPhoneNumberLabelObj.contactId;
+    const phonenumberid = editContactPhoneNumberLabelObj.phoneNumberId;
+    const phoneNumberLabel = editContactPhoneNumberLabelObj.phonenumberlabel;
+    const phonenumber = editContactPhoneNumberLabelObj.phonenumber;
+
+    const body = { userid, contactid, phonenumberid, phoneNumberLabel, phonenumber };
+    try {
+        const response = await fetch(`/contactPhoneNumbers/${userid}/${contactid}/${phonenumberid}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Updated contact's phone number label.");
+    window.location.reload()
+};
 
 async function updateContactPhoneNumber() {
     const editContactPhoneNumberObj = await handleUpdateContactPhoneNumberInput();
+
+    const userid = editContactPhoneNumberObj.userId;
+    const contactid = editContactPhoneNumberObj.contactId;
+    const phonenumberid = editContactPhoneNumberObj.phonenumberid;
+    const phoneNumberLabel = editContactPhoneNumberObj.phonenumberlabel;
+    const phonenumber = editContactPhoneNumberObj.phonenumber;
+
+    if (phonenumber.length < 10) {
+        alert("Please enter at least 10 digits for a phone number.");
+        return
+    }
+
+    const body = { userid, contactid, phonenumberid, phoneNumberLabel, phonenumber };
+    try {
+        const response = await fetch(`/contactPhoneNumbers/${userid}/${contactid}/${phonenumberid}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Updated contact phone number.")
+    window.location.reload()
+};
+
+async function mobileUpdateContactPhoneNumber() {
+    const editContactPhoneNumberObj = await handleMobileUpdateContactPhoneNumberInput();
 
     const userid = editContactPhoneNumberObj.userId;
     const contactid = editContactPhoneNumberObj.contactId;
@@ -17111,8 +20734,62 @@ async function deleteContactPhoneNumber() {
     window.location.reload();
 };
 
+async function mobileDeleteContactPhoneNumber() {
+    const deleteContactPhoneNumberObj = await handleMobileDeleteContactPhoneNumber();
+
+    console.log(deleteContactPhoneNumberObj)
+
+    const userid = deleteContactPhoneNumberObj.userId;
+    const contactid = deleteContactPhoneNumberObj.contactId;
+    const phonenumberid = deleteContactPhoneNumberObj.phoneNumberId;
+    const phoneNumberLabel = deleteContactPhoneNumberObj.phonenumberlabel;
+    const phonenumber = deleteContactPhoneNumberObj.phonenumber;
+
+    const body = { userid, contactid, phonenumberid, phoneNumberLabel, phonenumber };
+    try {
+        const response = await fetch(`/contactPhoneNumbers/${userid}/${contactid}/${phonenumberid}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Removed contact phone number.");
+    window.location.reload();
+};
+
 async function deleteContactPhoneNumbers() {
     const deleteContactPhoneNumberObj = await handleDeleteContactPhoneNumber();
+
+    console.log(deleteContactPhoneNumberObj)
+
+    const userid = deleteContactPhoneNumberObj.userId;
+    const contactid = deleteContactPhoneNumberObj.contactId;
+    const phonenumberid = deleteContactPhoneNumberObj.phoneNumberId;
+    const phoneNumberLabel = deleteContactPhoneNumberObj.phonenumberlabel;
+    const phonenumber = deleteContactPhoneNumberObj.phonenumber;
+
+    const body = { userid, contactid };
+    try {
+        const response = await fetch(`/contactPhoneNumbers/${userid}/${contactid}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    // alert("Removed contact phone number.");
+    // window.location.reload();
+};
+
+async function mobileDeleteContactPhoneNumbers() {
+    const deleteContactPhoneNumberObj = await handleMobileDeleteContactPhoneNumber();
 
     console.log(deleteContactPhoneNumberObj)
 
@@ -17170,6 +20847,38 @@ async function postAddNewContactAddress() {
     window.location.reload();
 };
 
+async function mobilePostAddNewContactAddress() {
+    const newContactAddressObj = await handleMobileAddNewContactAddressInput();
+
+    const user_id = newContactAddressObj.userId;
+    const contact_id = newContactAddressObj.contactId;
+    const address_id = newContactAddressObj.addressId;
+    const addressLabel = newContactAddressObj.addresslabel;
+    const address = newContactAddressObj.address;
+
+    const contactAddresses = await getAContactAddress(user_id, contact_id);
+
+    if (contactAddresses.length === 6) {
+        alert("Contact cannot have more than six addresses listed");
+        return
+    }
+
+    const body = { user_id, contact_id, address_id, addressLabel, address };
+    try {
+        const response = await fetch(`/contactAddresses`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Added new address for contact.");
+    window.location.reload();
+};
+
 async function updateContactAddress() {
     const editContactAddressObj = await handleUpdateContactAddressInput();
 
@@ -17195,8 +20904,60 @@ async function updateContactAddress() {
     window.location.reload();
 };
 
+async function mobileUpdateContactAddress() {
+    const editContactAddressObj = await handleMobileUpdateContactAddressInput();
+
+    const userid = editContactAddressObj.userId;
+    const contactid = editContactAddressObj.contactId;
+    const addressid = editContactAddressObj.addressid;
+    const addressLabel = editContactAddressObj.addresslabel;
+    const address = editContactAddressObj.address;
+
+    const body = { userid, contactid, addressid, addressLabel, address };
+    try {
+        const response = await fetch(`/contactAddresses/${userid}/${contactid}/${addressid}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    }
+
+    alert("Updated contact address.");
+    window.location.reload();
+};
+
 async function updateContactAddressLabel() {
     const editContactAddressLabelObj = await handleEditContactAddressLabelInput();
+
+    console.log(editContactAddressLabelObj)
+
+    const userid = editContactAddressLabelObj.userId;
+    const contactid = editContactAddressLabelObj.contactId;
+    const addressid = editContactAddressLabelObj.addressId;
+    const addressLabel = editContactAddressLabelObj.addresslabel;
+    const address = editContactAddressLabelObj.address;
+
+    const body = { userid, contactid, addressid, addressLabel, address };
+    try {
+        const response = await fetch(`/contactAddresses/${userid}/${contactid}/${addressid}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Updated contact's address label.");
+    window.location.reload();
+};
+
+async function mobileUpdateContactAddressLabel() {
+    const editContactAddressLabelObj = await handleMobileEditContactAddressLabelInput();
 
     console.log(editContactAddressLabelObj)
 
@@ -17248,8 +21009,58 @@ async function deleteContactAddress() {
     window.location.reload();
 };
 
+async function mobileDeleteContactAddress() {
+    const deleteContactAddressObj = await handleMobileDeleteContactAddress();
+
+    const userid = deleteContactAddressObj.userId;
+    const contactid = deleteContactAddressObj.contactId;
+    const addressid = deleteContactAddressObj.addressId;
+    const addressLabel = deleteContactAddressObj.addresslabel;
+    const address = deleteContactAddressObj.address;
+
+    const body = { userid, contactid, addressid, addressLabel, address };
+    try {
+        const response = await fetch(`/contactAddresses/${userid}/${contactid}/${addressid}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Removed contact address.");
+    window.location.reload();
+};
+
 async function deleteContactAddresses() {
     const deleteContactAddressObj = await handleDeleteContactAddress();
+
+    const userid = deleteContactAddressObj.userId;
+    const contactid = deleteContactAddressObj.contactId;
+    const addressid = deleteContactAddressObj.addressId;
+    const addressLabel = deleteContactAddressObj.addresslabel;
+    const address = deleteContactAddressObj.address;
+
+    const body = { userid, contactid };
+    try {
+        const response = await fetch(`/contactAddresses/${userid}/${contactid}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    // alert("Removed contact address.");
+    // window.location.reload();
+};
+
+async function mobileDeleteContactAddresses() {
+    const deleteContactAddressObj = await handleMobileDeleteContactAddress();
 
     const userid = deleteContactAddressObj.userId;
     const contactid = deleteContactAddressObj.contactId;
@@ -17360,8 +21171,68 @@ async function postAddNewContactWebsite() {
 
 };
 
+async function mobilePostAddNewContactWebsite() {
+    const newContactWebsiteObj = await handleMobileAddNewContactWebsiteInput();
+
+    const user_id = newContactWebsiteObj.userId;
+    const contact_id = newContactWebsiteObj.contactId;
+    const website_id = newContactWebsiteObj.websiteId;
+    const websiteLabel = newContactWebsiteObj.websitelabel;
+    const website = newContactWebsiteObj.website;
+
+    const contactWebsites = await getAContactWebsite(user_id, contact_id);
+
+    if (contactWebsites.length === 6) {
+        alert("Contact cannot have more than six websites listed.");
+        return
+    }
+
+    const body = { user_id, contact_id, website_id, websiteLabel, website };
+    try {
+        const response = await fetch(`/contactWebsites`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Added new website for contact.")
+    window.location.reload()
+
+};
+
 async function updateContactWebsiteLabel() {
     const editContactWebsiteLabelObj = await handleEditContactWebsiteLabelInput();
+
+    console.log(editContactWebsiteLabelObj)
+
+    const userid = editContactWebsiteLabelObj.userId;
+    const contactid = editContactWebsiteLabelObj.contactId;
+    const websiteid = editContactWebsiteLabelObj.websiteId;
+    const websiteLabel = editContactWebsiteLabelObj.websitelabel;
+    const website = editContactWebsiteLabelObj.website;
+
+    const body = { userid, contactid, websiteid, websiteLabel, website };
+    try {
+        const response = await fetch(`/contactWebsites/${userid}/${contactid}/${websiteid}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Updated contact's website label.");
+    window.location.reload();
+};
+
+async function mobileUpdateContactWebsiteLabel() {
+    const editContactWebsiteLabelObj = await handleMobileEditContactWebsiteLabelInput();
 
     console.log(editContactWebsiteLabelObj)
 
@@ -17414,6 +21285,33 @@ async function updateContactWebsite() {
     window.location.reload();
 };
 
+async function mobileUpdateContactWebsite() {
+    const editContactWebsiteObj = await handleMobileUpdateContactWebsiteInput();
+
+    const userid = editContactWebsiteObj.userId;
+    const contactid = editContactWebsiteObj.contactId;
+    const websiteid = editContactWebsiteObj.websiteid;
+    const websiteLabel = editContactWebsiteObj.websitelabel;
+    const website = editContactWebsiteObj.website;
+
+    console.log(websiteid)
+
+    const body = { userid, contactid, websiteid, websiteLabel, website };
+    try {
+        const response = await fetch(`/contactWebsites/${userid}/${contactid}/${websiteid}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Updated contact website.");
+    window.location.reload();
+};
+
 async function deleteContactWebsite() {
     const deleteContactWebsiteObj = await handleDeleteContactWebsite();
 
@@ -17439,8 +21337,58 @@ async function deleteContactWebsite() {
     window.location.reload();
 };
 
+async function mobileDeleteContactWebsite() {
+    const deleteContactWebsiteObj = await handleMobileDeleteContactWebsite();
+
+    const userid = deleteContactWebsiteObj.userId;
+    const contactid = deleteContactWebsiteObj.contactId;
+    const websiteid = deleteContactWebsiteObj.websiteId;
+    const websiteLabel = deleteContactWebsiteObj.websitelabel;
+    const website = deleteContactWebsiteObj.website;
+
+    const body = { userid, contactid, websiteid, websiteLabel, website };
+    try {
+        const response = await fetch(`/contactWebsites/${userid}/${contactid}/${websiteid}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    alert("Removed contact website.");
+    window.location.reload();
+};
+
 async function deleteContactWebsites() {
     const deleteContactWebsiteObj = await handleDeleteContactWebsite();
+
+    const userid = deleteContactWebsiteObj.userId;
+    const contactid = deleteContactWebsiteObj.contactId;
+    const websiteid = deleteContactWebsiteObj.websiteId;
+    const websiteLabel = deleteContactWebsiteObj.websitelabel;
+    const website = deleteContactWebsiteObj.website;
+
+    const body = { userid, contactid };
+    try {
+        const response = await fetch(`/contactWebsites/${userid}/${contactid}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (err) {
+        console.error(err)
+    };
+
+    // alert("Removed contact website.");
+    // window.location.reload();
+};
+
+async function mobileDeleteContactWebsites() {
+    const deleteContactWebsiteObj = await handleMobileDeleteContactWebsite();
 
     const userid = deleteContactWebsiteObj.userId;
     const contactid = deleteContactWebsiteObj.contactId;
@@ -17627,6 +21575,83 @@ const allUsers = await getAllUsers();
     window.location.reload();
 };
 
+async function mobileUpdateContactFirstName() {
+const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const editContactFirstNameObject = await handleMobileEditContactFirstNameInput();
+    // console.log(user_id)
+    // console.log(contact_id)
+
+    const firstname = editContactFirstNameObject.firstname;
+    const lastname = editContactFirstNameObject.lastname;
+    // const emailaddress = editContactFirstNameObject.emailaddress;
+    // const phonenumber = editContactFirstNameObject.phonenumber;
+    const birthday = editContactFirstNameObject.birthday;
+    // const homeaddress = editContactFirstNameObject.address;
+    const gender = editContactFirstNameObject.gender;
+    const organization = editContactFirstNameObject.organization;
+    const organization_role = editContactFirstNameObject.role;
+    // const website = editContactFirstNameObject.website;
+    const favorite = editContactFirstNameObject.favorite;
+    const notes = editContactFirstNameObject.notes;
+    // const contact_image = editContactFirstNameObject.contactImage;
+
+    const body = { firstname, lastname, birthday, gender, organization, organization_role, favorite, notes };
+    try {
+        const response = await fetch(`/contacts/${user_id}/${contact_id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (error) {
+        console.error(error)
+    }
+
+    // if (contact.firstname === editContactObject.firstname && contact.lastname === editContactObject.lastname && contact.emailaddress === editContactObject.emailaddress && contact.phonenumber === editContactObject.phonenumber) {
+    //     window.location.href = url
+    // } 
+
+    function saveDataToURL(url, data) {
+        const urlObject = new URL(url);
+        const params = new URLSearchParams(urlObject.search);
+    
+        for (const key in data) {
+            if (data.hasOwnProperty(key)) {
+                params.set(key, data[key]);
+            }
+        }
+        urlObject.search = params.toString();
+        return urlObject.toString();
+    }
+    
+    const myURL = `${rootUrl}/contact_${contact_id}`;
+    const myData = {
+        name: `${firstname} ${lastname}`,
+        // age: 30,
+        // city: "New York"
+    };
+    
+    const newURL = saveDataToURL(myURL, myData);
+    console.log(newURL);
+    // Expected output: "https://example.com/page?name=John+Doe&age=30&city=New+York"
+
+    alert("Contact first name updated.")
+    // window.location.href = newURL
+    window.location.reload();
+};
+
 async function updateContactLastName() {
 const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
@@ -17642,6 +21667,83 @@ const allUsers = await getAllUsers();
     const contact_id = urlBeforeQuery.split('contact_')[1]
     // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
     const editContactLastNameObject = await handleEditContactLastNameInput();
+    // console.log(user_id)
+    // console.log(contact_id)
+
+    const firstname = editContactLastNameObject.firstname;
+    const lastname = editContactLastNameObject.lastname;
+    // const emailaddress = editContactLastNameObject.emailaddress;
+    // const phonenumber = editContactLastNameObject.phonenumber;
+    const birthday = editContactLastNameObject.birthday;
+    // const homeaddress = editContactLastNameObject.address;
+    const gender = editContactLastNameObject.gender;
+    const organization = editContactLastNameObject.organization;
+    const organization_role = editContactLastNameObject.role;
+    // const website = editContactLastNameObject.website;
+    const favorite = editContactLastNameObject.favorite;
+    const notes = editContactLastNameObject.notes;
+    // const contact_image = editContactLastNameObject.contactImage;
+
+    const body = { firstname, lastname, birthday, gender, organization, organization_role, favorite, notes };
+    try {
+        const response = await fetch(`/contacts/${user_id}/${contact_id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (error) {
+        console.error(error)
+    }
+
+    // if (contact.firstname === editContactObject.firstname && contact.lastname === editContactObject.lastname && contact.emailaddress === editContactObject.emailaddress && contact.phonenumber === editContactObject.phonenumber) {
+    //     window.location.href = url
+    // } 
+
+    function saveDataToURL(url, data) {
+        const urlObject = new URL(url);
+        const params = new URLSearchParams(urlObject.search);
+    
+        for (const key in data) {
+            if (data.hasOwnProperty(key)) {
+                params.set(key, data[key]);
+            }
+        }
+        urlObject.search = params.toString();
+        return urlObject.toString();
+    }
+    
+    const myURL = `${rootUrl}/contact_${contact_id}`;
+    const myData = {
+        name: `${firstname} ${lastname}`,
+        // age: 30,
+        // city: "New York"
+    };
+    
+    const newURL = saveDataToURL(myURL, myData);
+    console.log(newURL);
+    // Expected output: "https://example.com/page?name=John+Doe&age=30&city=New+York"
+
+    alert("Contact last name updated.")
+    // window.location.href = newURL
+    window.location.reload();
+};
+
+async function mobileUpdateContactLastName() {
+const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const editContactLastNameObject = await handleMobileEditContactLastNameInput();
     // console.log(user_id)
     // console.log(contact_id)
 
@@ -17756,6 +21858,58 @@ const allUsers = await getAllUsers();
     window.location.reload()
 };
 
+async function mobileUpdateContactGender() {
+const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const editContactGenderObj = await handleMobileEditContactGenderInput();
+    // console.log(user_id)
+    // console.log(contact_id)
+
+    const firstname = editContactGenderObj.firstname;
+    const lastname = editContactGenderObj.lastname;
+    // const emailaddress = editContactGenderObj.emailaddress;
+    // const phonenumber = editContactGenderObj.phonenumber;
+    const birthday = editContactGenderObj.birthday;
+    // const homeaddress = editContactGenderObj.address;
+    const gender = editContactGenderObj.gender;
+    const organization = editContactGenderObj.organization;
+    const organization_role = editContactGenderObj.role;
+    // const website = editContactGenderObj.website;
+    const favorite = editContactGenderObj.favorite;
+    const notes = editContactGenderObj.notes;
+    // const contact_image = editContactGenderObj.contactImage;
+
+    const body = { firstname, lastname, birthday, gender, organization, organization_role, favorite, notes };
+    try {
+        const response = await fetch(`/contacts/${user_id}/${contact_id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (error) {
+        console.error(error)
+    }
+
+    // if (contact.firstname === editContactObject.firstname && contact.lastname === editContactObject.lastname && contact.emailaddress === editContactObject.emailaddress && contact.phonenumber === editContactObject.phonenumber) {
+    //     window.location.href = url
+    // } 
+
+    alert("Contact gender updated.")
+    window.location.reload()
+};
+
 async function updateContactBirthday() {
 const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
@@ -17771,6 +21925,58 @@ const allUsers = await getAllUsers();
     const contact_id = urlBeforeQuery.split('contact_')[1]
     // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
     const editContactBirthdayObj = await handleEditContactBirthdayInput();
+    // console.log(user_id)
+    // console.log(contact_id)
+
+    const firstname = editContactBirthdayObj.firstname;
+    const lastname = editContactBirthdayObj.lastname;
+    // const emailaddress = editContactBirthdayObj.emailaddress;
+    // const phonenumber = editContactBirthdayObj.phonenumber;
+    const birthday = editContactBirthdayObj.birthday;
+    // const homeaddress = editContactBirthdayObj.address;
+    const gender = editContactBirthdayObj.gender;
+    const organization = editContactBirthdayObj.organization;
+    const organization_role = editContactBirthdayObj.role;
+    // const website = editContactBirthdayObj.website;
+    const favorite = editContactBirthdayObj.favorite;
+    const notes = editContactBirthdayObj.notes;
+    // const contact_image = editContactBirthdayObj.contactImage;
+
+    const body = { firstname, lastname, birthday, gender, organization, organization_role, favorite, notes };
+    try {
+        const response = await fetch(`/contacts/${user_id}/${contact_id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (error) {
+        console.error(error)
+    }
+
+    // if (contact.firstname === editContactObject.firstname && contact.lastname === editContactObject.lastname && contact.emailaddress === editContactObject.emailaddress && contact.phonenumber === editContactObject.phonenumber) {
+    //     window.location.href = url
+    // } 
+
+    alert("Contact birthday updated.")
+    window.location.reload()
+};
+
+async function mobileUpdateContactBirthday() {
+const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const editContactBirthdayObj = await handleMobileEditContactBirthdayInput();
     // console.log(user_id)
     // console.log(contact_id)
 
@@ -17860,6 +22066,58 @@ const allUsers = await getAllUsers();
     window.location.reload()
 };
 
+async function mobileUpdateContactOrganization() {
+const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const editContactOrganizationObj = await handleMobileEditContactOrganizationInput();
+    // console.log(user_id)
+    // console.log(contact_id)
+
+    const firstname = editContactOrganizationObj.firstname;
+    const lastname = editContactOrganizationObj.lastname;
+    // const emailaddress = editContactOrganizationObj.emailaddress;
+    // const phonenumber = editContactOrganizationObj.phonenumber;
+    const birthday = editContactOrganizationObj.birthday;
+    // const homeaddress = editContactOrganizationObj.address;
+    const gender = editContactOrganizationObj.gender;
+    const organization = editContactOrganizationObj.organization;
+    const organization_role = editContactOrganizationObj.role;
+    // const website = editContactOrganizationObj.website;
+    const favorite = editContactOrganizationObj.favorite;
+    const notes = editContactOrganizationObj.notes;
+    // const contact_image = editContactOrganizationObj.contactImage;
+
+    const body = { firstname, lastname, birthday, gender, organization, organization_role, favorite, notes };
+    try {
+        const response = await fetch(`/contacts/${user_id}/${contact_id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (error) {
+        console.error(error)
+    }
+
+    // if (contact.firstname === editContactObject.firstname && contact.lastname === editContactObject.lastname && contact.emailaddress === editContactObject.emailaddress && contact.phonenumber === editContactObject.phonenumber) {
+    //     window.location.href = url
+    // } 
+
+    alert("Contact organization updated.")
+    window.location.reload()
+};
+
 async function updateContactOrganizationRole() {
 const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
@@ -17912,6 +22170,58 @@ const allUsers = await getAllUsers();
     window.location.reload()
 };
 
+async function mobileUpdateContactOrganizationRole() {
+const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const editContactOrganizationRoleObj = await handleMobileEditContactOrganizationRoleInput();
+    // console.log(user_id)
+    // console.log(contact_id)
+
+    const firstname = editContactOrganizationRoleObj.firstname;
+    const lastname = editContactOrganizationRoleObj.lastname;
+    // const emailaddress = editContactOrganizationRoleObj.emailaddress;
+    // const phonenumber = editContactOrganizationRoleObj.phonenumber;
+    const birthday = editContactOrganizationRoleObj.birthday;
+    // const homeaddress = editContactOrganizationRoleObj.address;
+    const gender = editContactOrganizationRoleObj.gender;
+    const organization = editContactOrganizationRoleObj.organization;
+    const organization_role = editContactOrganizationRoleObj.role;
+    // const website = editContactOrganizationRoleObj.website;
+    const favorite = editContactOrganizationRoleObj.favorite;
+    const notes = editContactOrganizationRoleObj.notes;
+    // const contact_image = editContactOrganizationRoleObj.contactImage;
+
+    const body = { firstname, lastname, birthday, gender, organization, organization_role, favorite, notes };
+    try {
+        const response = await fetch(`/contacts/${user_id}/${contact_id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (error) {
+        console.error(error)
+    }
+
+    // if (contact.firstname === editContactObject.firstname && contact.lastname === editContactObject.lastname && contact.emailaddress === editContactObject.emailaddress && contact.phonenumber === editContactObject.phonenumber) {
+    //     window.location.href = url
+    // } 
+
+    alert("Contact role updated.")
+    window.location.reload()
+};
+
 async function updateContactNotes() {
 const allUsers = await getAllUsers();
     const sessionId = sessionStorage.getItem("user");
@@ -17927,6 +22237,58 @@ const allUsers = await getAllUsers();
     const contact_id = urlBeforeQuery.split('contact_')[1]
     // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
     const editContacNotesObj = await handleEditContactNotesInput();
+    // console.log(user_id)
+    // console.log(contact_id)
+
+    const firstname = editContacNotesObj.firstname;
+    const lastname = editContacNotesObj.lastname;
+    // const emailaddress = editContacNotesObj.emailaddress;
+    // const phonenumber = editContacNotesObj.phonenumber;
+    const birthday = editContacNotesObj.birthday;
+    // const homeaddress = editContacNotesObj.address;
+    const gender = editContacNotesObj.gender;
+    const organization = editContacNotesObj.organization;
+    const organization_role = editContacNotesObj.role;
+    // const website = editContacNotesObj.website;
+    const favorite = editContacNotesObj.favorite;
+    const notes = editContacNotesObj.notes;
+    // const contact_image = editContacNotesObj.contactImage;
+
+    const body = { firstname, lastname, birthday, gender, organization, organization_role, favorite, notes };
+    try {
+        const response = await fetch(`/contacts/${user_id}/${contact_id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        console.log(response)
+    } catch (error) {
+        console.error(error)
+    }
+
+    // if (contact.firstname === editContactObject.firstname && contact.lastname === editContactObject.lastname && contact.emailaddress === editContactObject.emailaddress && contact.phonenumber === editContactObject.phonenumber) {
+    //     window.location.href = url
+    // } 
+
+    alert("Contact notes updated.")
+    window.location.reload()
+};
+
+async function mobileUpdateContactNotes() {
+const allUsers = await getAllUsers();
+    const sessionId = sessionStorage.getItem("user");
+    let matchingUser;
+    for (let i = 0; i < allUsers.length; i++) {
+        if (allUsers[i].session_id === sessionId) {
+            matchingUser = allUsers[i]
+        }
+    }
+    const user_id = matchingUser.user_id;
+    const url = window.location.href.toString()
+    const urlBeforeQuery = url.split('?')[0];
+    const contact_id = urlBeforeQuery.split('contact_')[1]
+    // const contact_id = urlBeforeQuery.charAt(urlBeforeQuery.length - 1);
+    const editContacNotesObj = await handleMobileEditContactNotesInput();
     // console.log(user_id)
     // console.log(contact_id)
 

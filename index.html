@@ -1017,7 +1017,7 @@
                         <button id="update-contact-gender-button">Edit</button>
                     </div>
                 </div>
-                <div id="edit-contact-last-name-container" style="display: flex; flex-direction: column; width: 35%; ">
+                <div id="edit-contact-birthday-container" style="display: flex; flex-direction: column; width: 35%; ">
                     <label style="font-weight: bold;">Birthday</label>
                     <div style="display: flex; justify-content: space-between; width: 100%;">
                         <input id="edit-contact-birthday" type="date" autocomplete="off" minlength="8" maxlength="8" placeholder="MMDDYYY" style="width: 80%;">
@@ -1025,8 +1025,8 @@
                     </div>
                 </div>
             </div>
-            <div id="edit-contact-information-row-five" style="display: flex; width: 100%;">
-                <div id="edit-contact-address-container" style="width: 100%;">
+            <div id="edit-contact-information-row-three" style="display: flex; width: 100%;">
+                <div id="edit-contact-emailaddress-container" style="width: 100%;">
                     <div style="display: flex; align-items: flex-end;">
                         <div style="display: flex; flex-direction: column; width: 100%;">
                             <div style="display: flex; width: 100%;">
@@ -1099,8 +1099,8 @@
                     </div>
                 </div>
             </div>
-            <div id="edit-contact-information-row-six" style="display: flex; justify-content: space-between; width: 100%;">
-                <div id="edit-contact-organization-container" style="display: flex; flex-direction: column; width: 100%;">
+            <div id="edit-contact-information-row-four" style="display: flex; justify-content: space-between; width: 100%;">
+                <div id="edit-contact-phonenumber-container" style="display: flex; flex-direction: column; width: 100%;">
                     <div style="display: flex; align-items: flex-end;">
                         <div style="display: flex; flex-direction: column; width: 100%;">
                             <div style="display: flex; width: 100%;">
@@ -1188,32 +1188,6 @@
                                     <button id="remove-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: indianred;">Remove</button> -->
                                     <img id="edit-address-label-icon" src="./images/edit-svgrepo-com.svg" style="width: 20px;">
                                 </div>
-                                <div id="edit-contact-website-label-modal" style="position: absolute; width: 400px; height: 285px; background-color: dodgerblue; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none;">
-                                <div style="display: flex; width: 100%; justify-content: flex-end;">
-                                    <img id="close-edit-contact-website-label-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px">
-                                </div>
-                                <div style="display: flex; justify-content: center; width: 100%;">
-                                    <h4 style="font-size: larger; background-color: white; border-radius: 4px; margin: 4px; padding: 5px;">Edit Address Label</h4>
-                                </div>
-                                <div style="display: flex; flex-direction: column; justify-content: space-around; height: 72%; padding: 10px;">
-                                    <div style="display: flex; flex-direction: column;">
-                                        <label style="font-weight: bold;">Current Value</label>
-                                        <input id="edit-contact-website-label-current-value" readonly style="width: 25%; box-sizing: border-box; border: 1px solid rgb(118, 118, 118); outline: none;">
-                                    </div>
-                                    <label style="font-weight: bold;">Select a label</label>
-                                    <div>
-                                        <select id="edit-contact-website-label-select" autocomplete="off" style="display: none; width: 25%; border: 1px solid rgba(118, 118, 118);"></select>
-                                        <input id="edit-contact-website-label-input" placeholder="Choose" style="width: 25%; border: 1px solid rgba(118, 118, 118); box-sizing: border-box;">
-                                    </div>
-                                    <label style="font-weight: bold;">Enter custom label</label>
-                                    <input id="edit-contact-website-label-second-input" style="border: 1px solid rgba(118, 118, 118);">
-                                    <!-- <label style="font-weight: bold;">Enter website address</label> -->
-                                    <!-- <input id="create-new-contact-website-input" style="border: 1px solid rgba(118, 118, 118);"> -->
-                                    <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
-                                        <button id="edit-contact-website-label-button">Done</button>
-                                    </div>
-                                </div>
-                            </div>
                                 <div id="edit-contact-address-label-modal" style="position: absolute; width: 400px; height: 285px; background-color: dodgerblue; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none;">
                                 <div style="display: flex; width: 100%; justify-content: flex-end;">
                                     <img id="close-edit-contact-address-label-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px">
@@ -1233,8 +1207,8 @@
                                     </div>
                                     <label style="font-weight: bold;">Enter custom label</label>
                                     <input id="edit-contact-address-label-second-input" style="border: 1px solid rgba(118, 118, 118);">
-                                    <!-- <label style="font-weight: bold;">Enter address address</label> -->
-                                    <!-- <input id="create-new-contact-address-input" style="border: 1px solid rgba(118, 118, 118);"> -->
+                                    <!-- <label style="font-weight: bold;">Enter website address</label> -->
+                                    <!-- <input id="create-new-contact-website-input" style="border: 1px solid rgba(118, 118, 118);"> -->
                                     <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
                                         <button id="edit-contact-address-label-button">Done</button>
                                     </div>
@@ -1273,24 +1247,24 @@
                     </div>
                 </div>
             </div>
-            <div id="edit-contact-information-row-seven" style="display: flex; justify-content: space-between; width: 100%; margin-top: 3.65px;">
-                <div id="edit-contact-first-name-container" style="display: flex; flex-direction: column; width: 35%;">
+            <div id="edit-contact-information-row-six" style="display: flex; justify-content: space-between; width: 100%; margin-top: 3.65px;">
+                <div id="edit-contact-organization-container" style="display: flex; flex-direction: column; width: 35%;">
                     <label style="font-weight: bold;">Organization</label>
                     <div style="display: flex; justify-content: space-between; width: 100%;">
-                        <input id="edit-contact-organization" autocomplete="off" placeholder="First Name" style="width: 80%;">
+                        <input id="edit-contact-organization" autocomplete="off" placeholder="Organization" style="width: 80%;">
                         <button id="update-contact-organization-button">Edit</button>
                     </div>
                 </div>
-                <div id="edit-contact-last-name-container" style="display: flex; flex-direction: column; width: 35%;">
+                <div id="edit-contact-organization-role-container" style="display: flex; flex-direction: column; width: 35%;">
                     <label style="font-weight: bold;">Role</label>
                     <div style="display: flex; justify-content: space-between; width: 100%;">
-                        <input id="edit-contact-organization-role" autocomplete="off" placeholder="Last Name" style="width: 80%;">
+                        <input id="edit-contact-organization-role" autocomplete="off" placeholder="Role" style="width: 80%;">
                         <button id="update-contact-organization-role-button">Edit</button>
                     </div>
                 </div>
             </div>
-            <div id="edit-contact-information-row-five" style="display: flex; width: 100%;">
-                <div id="edit-contact-address-container" style="width: 100%;">
+            <div id="edit-contact-information-row-seven" style="display: flex; width: 100%;">
+                <div id="edit-contact-website-container" style="width: 100%;">
                     <div style="display: flex; align-items: flex-end;">
                         <div style="display: flex; flex-direction: column; width: 100%;">
                             <div style="display: flex; width: 100%;">
@@ -1304,7 +1278,33 @@
                                     <button id="remove-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: indianred;">Remove</button> -->
                                     <img id="edit-website-label-icon" src="./images/edit-svgrepo-com.svg" style="width: 20px;">
                                 </div>
-                            </div>
+                                <div id="edit-contact-website-label-modal" style="position: absolute; width: 400px; height: 285px; background-color: dodgerblue; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none;">
+                                <div style="display: flex; width: 100%; justify-content: flex-end;">
+                                    <img id="close-edit-contact-website-label-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px">
+                                </div>
+                                <div style="display: flex; justify-content: center; width: 100%;">
+                                    <h4 style="font-size: larger; background-color: white; border-radius: 4px; margin: 4px; padding: 5px;">Edit Website Label</h4>
+                                </div>
+                                <div style="display: flex; flex-direction: column; justify-content: space-around; height: 72%; padding: 10px;">
+                                    <div style="display: flex; flex-direction: column;">
+                                        <label style="font-weight: bold;">Current Value</label>
+                                        <input id="edit-contact-website-label-current-value" readonly style="width: 25%; box-sizing: border-box; border: 1px solid rgb(118, 118, 118); outline: none;">
+                                    </div>
+                                    <label style="font-weight: bold;">Select a label</label>
+                                    <div>
+                                        <select id="edit-contact-website-label-select" autocomplete="off" style="display: none; width: 25%; border: 1px solid rgba(118, 118, 118);"></select>
+                                        <input id="edit-contact-website-label-input" placeholder="Choose" style="width: 25%; border: 1px solid rgba(118, 118, 118); box-sizing: border-box;">
+                                    </div>
+                                    <label style="font-weight: bold;">Enter custom label</label>
+                                    <input id="edit-contact-website-label-second-input" style="border: 1px solid rgba(118, 118, 118);">
+                                    <!-- <label style="font-weight: bold;">Enter website address</label> -->
+                                    <!-- <input id="create-new-contact-website-input" style="border: 1px solid rgba(118, 118, 118);"> -->
+                                    <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
+                                        <button id="edit-contact-website-label-button">Done</button>
+                                    </div>
+                                </div>
+                                </div>
+                                </div>
                                <div id="create-new-contact-website-modal" style="position: absolute; width: 400px; height: 285px; background-color: limegreen; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none">
                                 <div style="display: flex; width: 100%; justify-content: flex-end;">
                                     <img id="close-create-new-contact-website-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px;">
@@ -1330,8 +1330,8 @@
                             <div style="display: flex; justify-content: space-between; width: 100%;">
                                 <input id="edit-contact-website" autocomplete="off" placeholder="www.examplesite.com/username" style="width: 78%;">
                                 <button id="update-contact-website" style="background-color: lightblue;">Edit</button>
-                                   <button id="create-contact-website" style="background-color: #00d92f;">New</button>
-                                   <button id="remove-contact-website" style="background-color: indianred;">Remove</button>
+                                <button id="create-contact-website" style="background-color: #00d92f;">New</button>
+                                <button id="remove-contact-website" style="background-color: indianred;">Remove</button>
                             </div>
                         </div>
                     </div>
@@ -1377,15 +1377,20 @@
         <div id="mobile-edit-contact-add-photo-button-container" style="position: absolute; display: flex; align-items: center; width: 100%; top: 16.75%;">
             <button id="mobile-edit-contact-add-photo-button" style="width: 105px; height: 20px; margin-left: 5px; z-index: 1;">Add photo</button>
         </div>
-        <div id="mobile-edit-contact-add-photo-input-container" style="position: absolute; align-items: center; width: 100%; height: 33px; top: 15.25%; z-index: 2; background-color: grey; display: none;">
-            <div style="display: flex; justify-content: flex-end; width: 100%;">
-                <input id="mobile-edit-contact-add-photo" type="file" style="width: 225px;">
-                <button id="mobile-edit-contact-add-photo-insert-button">Insert</button>
-                <button id="mobile-edit-contact-remove-photo-button" style="height: 20px; margin-left: 5px; background-color: indianred; z-index: 1;">Remove</button>
-                <img id="mobile-close-edit-contact-add-photo-icon" src="./images/close-svgrepo-com.svg" style="width: 20px;">
+
+        <div id="mobile-edit-contact-add-photo-input-container" style="position: absolute; align-items: center; width: 100%; height: 33px; top: 20.2%; z-index: 2; background-color: grey; border: 1px solid black; box-shadow: 2px 2px 2px; display: none;">
+            <div style="display: flex; justify-content: space-between; width: 100%;">
+                <form id="mobile-edit-contact-add-photo-form" name="mobileEditContactAddPhotoForm" action="/contact_images" method="PUT" enctype="multipart/form-data">
+                    <input id="mobile-edit-contact-add-photo" name="editContactAddPhoto" type="file" accept="image/*" style="width: 100%; margin-left: 4px;">
+                </form>
+                <div id="mobile-edit-contact-photo-buttons-container" style="display: flex; justify-content: space-between; align-items: center; width: 50%;">
+                    <button id="mobile-edit-contact-add-photo-insert-button" style="height: 20px; background-color: lightgoldenrodyellow;">Insert</button>
+                    <button id="mobile-edit-contact-remove-photo-button" style="height: 20px; background-color: indianred; z-index: 1;">Remove</button>
+                    <img id="mobile-close-edit-contact-add-photo-icon" src="./images/close-svgrepo-com.svg" style="width: 20px; height: 18px; background-color: red; border: 1px solid black; margin-right: 5px;">
+                    <!-- <img id="check-edit-contact-image" src="./images/user-5-svgrepo-com.svg" style="display: none;"> -->
+                </div>
             </div>
         </div>
-
         <div id="mobile-edit-contact-infomration-container" style="position: absolute; display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; top: 20%;">
             <div style="display: flex; flex-direction: column; justify-content: space-evenly; width: 96%; height: 100%;">
             <div id="mobile-edit-contact-information-row-one" style="display: flex; width: 100%;">
@@ -1393,7 +1398,7 @@
                     <label style="font-weight: bold;">First Name</label>
                     <div style="display: flex; width: 100%;">
                         <input id="mobile-edit-contact-firstname"  autocomplete="off" placeholder="First Name" style="font-size: 16px; border: 1px solid grey;">
-                        <button style="margin-left: 10px;">Update</button>
+                        <button id="mobile-update-contact-firstname-button" style="margin-left: 10px;">Update</button>
                     </div>
                 </div>
             </div>
@@ -1402,7 +1407,7 @@
                     <label style="font-weight: bold;">Last Name</label>
                     <div style="display: flex; width: 100%;">
                         <input id="mobile-edit-contact-lastname"  autocomplete="off" placeholder="Last Name" style="font-size: 16px; border: 1px solid grey;">
-                        <button style="margin-left: 10px;">Update</button>
+                        <button id="mobile-update-contact-lastname-button" style="margin-left: 10px;">Update</button>
                     </div>
                 </div>
             </div>
@@ -1412,7 +1417,7 @@
                     <div style="display: flex; width: 100%;">
                         <select id="mobile-edit-contact-select-gender" style="display: none;"></select>
                         <input id="mobile-edit-contact-gender" autocomplete="off" placeholder="Gender Identity" style="font-size: 16px; border: 1px solid grey;">
-                        <button style="margin-left: 10px;">Update</button>
+                        <button id="mobile-update-contact-gender-button" style="margin-left: 10px;">Update</button>
                     </div>
                 </div>
             </div>
@@ -1421,7 +1426,7 @@
                     <label style="font-weight: bold;">Birthday</label>
                     <div style="display: flex; width: 100%;">
                         <input id="mobile-edit-contact-birthday" type="date" autocomplete="off" minlength="8" maxlength="8" placeholder="MMDDYYY" style="font-size: 16px; border: 1px solid grey;">
-                        <button style="margin-left: 10px;">Update</button>
+                        <button id="mobile-update-contact-birthday-button" style="margin-left: 10px;">Update</button>
                     </div>
                 </div>
             </div>
@@ -1430,28 +1435,75 @@
                     <div style="display: flex; align-items: flex-end;">
                         <div style="display: flex; flex-direction: column; width: 100%;">
                             <div style="display: flex; justify-content: space-between; width: 100%;">
-                            <div style="display: flex; align-items: flex-end; width: 70px;">
+                                <div style="display: flex; align-items: flex-end; width: 70px;">
                                     <label style="font-weight: bold;">Email</label>
                                 </div>
                                 <div style="display: flex; width: 35%; margin-bottom: 2px; margin-left: 12px;">
-                                    <select id="select-edit-contact-email" style="width: 100px; height: 19px; margin-top: 1px; border: 1px solid grey;"></select>
+                                    <select id="mobile-select-edit-contact-email" style="width: 100px; height: 19px; margin-top: 1px; border: 1px solid grey;"></select>
                                     <!-- <button id="create-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: #00d92f;">New</button>
                                     <button id="update-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: lightblue;">Edit</button>
                                     <button id="remove-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: indianred;">Remove</button> -->
-                                    <img id="edit-email-label-icon" src="./images/edit-svgrepo-com.svg" style="width: 20px;">
+                                    <img id="mobile-edit-email-label-icon" src="./images/edit-svgrepo-com.svg" style="width: 20px;">
                                 </div>
-                                <button style="font-size: x-small; height: 19px;">Update</button>
-                                <button style="font-size: x-small; height: 19px;">New</button>
-                                <button style="font-size: x-small; height: 19px;">Remove</button>
+                                    <button id="mobile-update-contact-emailaddress" style="font-size: x-small; display: flex; align-items: center; height: 19px; background-color: lightblue;">Update</button>
+                                    <button id="mobile-create-contact-emailaddress" style="font-size: x-small; display: flex; align-items: center; height: 19px; background-color: #00d92f;">New</button>
+                                    <button id="mobile-remove-contact-emailaddress" style="font-size: x-small; display: flex; align-items: center; height: 19px; background-color: indianred;">Remove</button>
                                 </div>
-                            <!-- <label style="font-weight: bold;">Email</label> -->
-                            <div style="display: flex; justify-content: space-between; width: 100%;">
-                            <input id="mobile-edit-contact-emailaddress" autocomplete="off" placeholder="example@domain.com" style="width: 65%; font-size: 16px; border: 1px solid grey; box-sizing: border-box;">
+                                <div style="display: flex; justify-content: space-between; width: 100%;">
+                                    <input id="mobile-edit-contact-emailaddress" autocomplete="off" placeholder="example@domain.com" style="width: 78%;">
+                                </div>
+                            </div>
+                        </div>
+                                <div id="mobile-edit-contact-email-label-modal" style="position: absolute; width: 85%; height: 50%; background-color: dodgerblue; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none;">
+                                    <div style="display: flex; width: 100%; justify-content: flex-end;">
+                                        <img id="mobile-close-edit-contact-email-label-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px;">
+                                    </div>
+                                    <div style="display: flex; justify-content: center; width: 100%;">
+                                        <h4 style="font-size: larger; background-color: white; border-radius: 4px; margin: 4px; padding: 5px;">Edit Email Label</h4>
+                                    </div>
+                                    <div style="display: flex; flex-direction: column; justify-content: space-around; height: 72%; padding: 10px;">
+                                        <label style="font-weight: bold;">Current Value</label>
+                                        <div style="display: flex; flex-direction: column;">
+                                            <input id="mobile-edit-contact-email-label-current-value" readonly style="width: 25%; box-sizing: border-box; border: 1px solid rgb(118, 118, 118); outline: none;">
+                                        </div>
+                                        <label style="font-weight: bold;">Select a label</label>
+                                        <div>
+                                            <select id="mobile-edit-contact-email-label-select" autocomplete="off" style="display: none; width: 25%; border: 1px solid rgba(118, 118, 118);"></select>
+                                            <input id="mobile-edit-contact-email-label-input" placeholder="Choose" style="width: 25%; border: 1px solid rgba(118, 118, 118); box-sizing: border-box;">
+                                        </div>
+                                        <label style="font-weight: bold;">Enter custom label</label>
+                                        <input id="mobile-edit-contact-email-label-second-input" style="border: 1px solid rgba(118, 118, 118);">
+                                        <!-- <label style="font-weight: bold;">Enter email address</label> -->
+                                        <!-- <input id="create-new-contact-email-input" style="border: 1px solid rgba(118, 118, 118);"> -->
+                                        <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
+                                            <button id="mobile-edit-contact-email-label-button">Done</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            <div id="mobile-create-new-contact-email-modal" style="position: absolute; width: 85%; height: 50%; background-color: limegreen; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none;">
+                                <div style="display: flex; width: 100%; justify-content: flex-end;">
+                                    <img id="mobile-close-create-new-contact-email-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px;">
+                                </div>
+                                <div style="display: flex; justify-content: center; width: 100%;">
+                                    <h4 style="font-size: larger; background-color: white; border-radius: 4px; margin: 4px; padding: 5px;">Add Contact Email</h4>
+                                </div>
+                                <div style="display: flex; flex-direction: column; justify-content: space-around; height: 72%; padding: 10px;">
+                                    <label style="font-weight: bold;">Select a label</label>
+                                    <div>
+                                        <select id="mobile-create-new-contact-email-label-select" autocomplete="do-not-autofill" style="display: none; width: 25%; border: 1px solid rgba(118, 118, 118);"></select>
+                                        <input id="mobile-create-new-contact-email-label-input" autocomplete="do-not-autofill" placeholder="Choose" style="width: 25%; border: 1px solid rgba(118, 118, 118); box-sizing: border-box;">
+                                    </div>
+                                    <label style="font-weight: bold;">Enter custom label</label>
+                                    <input id="mobile-create-new-contact-email-label-second-input" autocomplete="do-not-autofill" style="border: 1px solid rgba(118, 118, 118);">
+                                    <label style="font-weight: bold;">Enter email address</label>
+                                    <input id="mobile-create-new-contact-email-input" style="border: 1px solid rgba(118, 118, 118);">
+                                    <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
+                                        <button id="mobile-create-contact-email-button">Done</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
             <div id="mobile-edit-contact-information-row-six" style="display: flex; justify-content: space-between; width: 100%;">
                 <div id="mobile-edit-contact-phonenumber-container" style="width: 100%;">
                     <div style="display: flex; align-items: flex-end;">
@@ -1461,23 +1513,72 @@
                                     <label style="font-weight: bold;">Phone</label>
                                 </div>
                                 <div style="display: flex; width: 35%; margin-bottom: 2px; margin-left: 12px;">
-                                    <select id="select-edit-contact-phonenumber" style="width: 100px; height: 19px; margin-top: 1px; border: 1px solid grey;"></select>
+                                    <select id="mobile-select-edit-contact-phonenumber" style="width: 100px; height: 19px; margin-top: 1px; border: 1px solid grey;"></select>
                                     <!-- <button id="create-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: #00d92f;">New</button>
                                     <button id="update-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: lightblue;">Edit</button>
                                     <button id="remove-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: indianred;">Remove</button> -->
-                                    <img id="edit-phonenumber-label-icon" src="./images/edit-svgrepo-com.svg" style="width: 20px;">
+                                    <img id="mobile-edit-phonenumber-label-icon" src="./images/edit-svgrepo-com.svg" style="width: 20px;">
                                 </div>
-                                <button style="font-size: x-small; height: 19px;">Update</button>
-                                <button style="font-size: x-small; height: 19px;">New</button>
-                                <button style="font-size: x-small; height: 19px;">Remove</button>
+                                    <button id="mobile-update-contact-phonenumber" style="font-size: x-small; height: 19px; background-color: lightblue;">Update</button>
+                                    <button id="mobile-create-contact-phonenumber" style="font-size: x-small; height: 19px; background-color: #00d92f;">New</button>
+                                    <button id="mobile-remove-contact-phonenumber" style="font-size: x-small; height: 19px; background-color: indianred;">Remove</button>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; width: 100%;">
+                                    <input id="mobile-edit-contact-phonenumber" autocomplete="off" minlength="10" maxlength="13" placeholder="Enter at least 10 digits" style="width: 78%;">
+                                </div>
                             </div>
-                            <div style="display: flex; justify-content: space-between; width: 100%;">
-                                <input id="mobile-edit-contact-phonenumber" autocomplete="off" minlength="10" maxlength="13" placeholder="Enter at least 10 digits" style="width: 65%; font-size: 16px; border: 1px solid grey; box-sizing: border-box;">
+                        </div>
+                                <div id="mobile-edit-contact-phonenumber-label-modal" style="position: absolute; width: 85%; height: 50%; background-color: dodgerblue; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none;">
+                                <div style="display: flex; width: 100%; justify-content: flex-end;">
+                                    <img id="mobile-close-edit-contact-phonenumber-label-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px">
+                                </div>
+                                <div style="display: flex; justify-content: center; width: 100%;">
+                                    <h4 style="font-size: larger; background-color: white; border-radius: 4px; margin: 4px; padding: 5px;">Edit Phone Number Label</h4>
+                                </div>
+                                <div style="display: flex; flex-direction: column; justify-content: space-around; height: 72%; padding: 10px;">
+                                    <div style="display: flex; flex-direction: column;">
+                                        <label style="font-weight: bold;">Current Value</label>
+                                        <input id="mobile-edit-contact-phonenumber-label-current-value" readonly style="width: 25%; box-sizing: border-box; border: 1px solid rgb(118, 118, 118); outline: none;">
+                                    </div>
+                                    <label style="font-weight: bold;">Select a label</label>
+                                    <div>
+                                        <select id="mobile-edit-contact-phonenumber-label-select" autocomplete="off" style="display: none; width: 25%; border: 1px solid rgba(118, 118, 118);"></select>
+                                        <input id="mobile-edit-contact-phonenumber-label-input" placeholder="Choose" style="width: 25%; border: 1px solid rgba(118, 118, 118); box-sizing: border-box;">
+                                    </div>
+                                    <label style="font-weight: bold;">Enter custom label</label>
+                                    <input id="mobile-edit-contact-phonenumber-label-second-input" style="border: 1px solid rgba(118, 118, 118);">
+                                    <!-- <label style="font-weight: bold;">Enter phonenumber address</label> -->
+                                    <!-- <input id="create-new-contact-phonenumber-input" style="border: 1px solid rgba(118, 118, 118);"> -->
+                                    <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
+                                        <button id="mobile-edit-contact-phonenumber-label-button">Done</button>
+                                    </div>
+                                </div>
+                            </div>
+                        <div id="mobile-create-new-contact-phonenumber-modal" style="position: absolute; width: 85%; height: 50%; background-color: limegreen; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none">
+                                 <div style="display: flex; width: 100%; justify-content: flex-end;">
+                                    <img id="mobile-close-create-new-contact-phonenumber-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px;">
+                                </div>
+                                <div style="display: flex; justify-content: center; width: 100%;">
+                                    <h4 style="font-size: larger; background-color: white; border-radius: 4px; margin: 4px; padding: 5px;">Add Contact Phone Number</h4>
+                                </div>
+                                <div style="display: flex; flex-direction: column; justify-content: space-around; height: 72%; padding: 10px;">
+                                    <label style="font-weight: bold;">Select a label</label>
+                                    <div>
+                                        <select id="mobile-create-new-contact-phonenumber-label-select" autocomplete="off" style="display: none; width: 25%; border: 1px solid rgba(118, 118, 118);"></select>
+                                        <input id="mobile-create-new-contact-phonenumber-label-input" placeholder="Choose" style="width: 25%; border: 1px solid rgba(118, 118, 118); box-sizing: border-box;">
+                                    </div>
+                                    <label style="font-weight: bold;">Enter custom label</label>
+                                    <input id="mobile-create-new-contact-phonenumber-label-second-input" style="border: 1px solid rgba(118, 118, 118);">
+                                    <label style="font-weight: bold;">Enter phone number</label>
+                                    <input id="mobile-create-new-contact-phonenumber-input" style="border: 1px solid rgba(118, 118, 118);">
+                                    <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
+                                        <button id="mobile-create-contact-phonenumber-button">Done</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>  
+
             <div id="mobile-edit-contact-information-row-seven" style="display: flex; justify-content: space-between; width: 100%;">
                 <div id="mobile-edit-contact-address-container" style="width: 100%;">
                     <div style="display: flex; align-items: flex-end;">
@@ -1487,29 +1588,78 @@
                                     <label style="font-weight: bold;">Address</label>
                                 </div>
                                  <div style="display: flex; width: 35%; margin-bottom: 2px; margin-left: 12px;">
-                                    <select id="select-edit-contact-address" style="width: 100px; height: 19px; margin-top: 1px; border: 1px solid grey;"></select>
+                                    <select id="mobile-select-edit-contact-address" style="width: 100px; height: 19px; margin-top: 1px; border: 1px solid grey;"></select>
                                     <!-- <button id="create-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: #00d92f;">New</button>
                                     <button id="update-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: lightblue;">Edit</button>
                                     <button id="remove-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: indianred;">Remove</button> -->
-                                    <img id="edit-address-label-icon" src="./images/edit-svgrepo-com.svg" style="width: 20px;">
+                                    <img id="mobile-edit-address-label-icon" src="./images/edit-svgrepo-com.svg" style="width: 20px;">
                                 </div>
-                                <button style="font-size: x-small; height: 19px;">Update</button>
-                                <button style="font-size: x-small; height: 19px;">New</button>
-                                <button style="font-size: x-small; height: 19px;">Remove</button>
+                                <button id="mobile-update-contact-address" style="font-size: x-small; display: flex; align-items: center; height: 19px; background-color: lightblue;">Update</button>
+                                <button id="mobile-create-contact-address" style="font-size: x-small; display: flex; align-items: center; height: 19px; background-color: #00d92f;">New</button>
+                                <button id="mobile-remove-contact-address" style="font-size: x-small; display: flex; align-items: center; height: 19px; background-color: indianred;">Remove</button>
                             </div>
                             <div style="display: flex; justify-content: space-between; width: 100%;">
-                                <input id="mobile-edit-contact-address" autocomplete="off" maxlength="60" placeholder="Building / Street City, State, Postal Code" style="width: 65%; font-size: 16px; border: 1px solid grey; box-sizing: border-box;">
+                                <input id="mobile-edit-contact-address" autocomplete="off" placeholder="example@domain.com" style="width: 78%;">
                             </div>
                         </div>
                     </div>
-                </div>
+                                <div id="mobile-edit-contact-address-label-modal" style="position: absolute; width: 85%; height: 50%; background-color: dodgerblue; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none;">
+                                <div style="display: flex; width: 100%; justify-content: flex-end;">
+                                    <img id="mobile-close-edit-contact-address-label-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px">
+                                </div>
+                                <div style="display: flex; justify-content: center; width: 100%;">
+                                    <h4 style="font-size: larger; background-color: white; border-radius: 4px; margin: 4px; padding: 5px;">Edit Address Label</h4>
+                                </div>
+                                <div style="display: flex; flex-direction: column; justify-content: space-around; height: 72%; padding: 10px;">
+                                    <div style="display: flex; flex-direction: column;">
+                                        <label style="font-weight: bold;">Current Value</label>
+                                        <input id="mobile-edit-contact-address-label-current-value" readonly style="width: 25%; box-sizing: border-box; border: 1px solid rgb(118, 118, 118); outline: none;">
+                                    </div>
+                                    <label style="font-weight: bold;">Select a label</label>
+                                    <div>
+                                        <select id="mobile-edit-contact-address-label-select" autocomplete="off" style="display: none; width: 25%; border: 1px solid rgba(118, 118, 118);"></select>
+                                        <input id="mobile-edit-contact-address-label-input" placeholder="Choose" style="width: 25%; border: 1px solid rgba(118, 118, 118); box-sizing: border-box;">
+                                    </div>
+                                    <label style="font-weight: bold;">Enter custom label</label>
+                                    <input id="mobile-edit-contact-address-label-second-input" style="border: 1px solid rgba(118, 118, 118);">
+                                    <!-- <label style="font-weight: bold;">Enter website address</label> -->
+                                    <!-- <input id="create-new-contact-website-input" style="border: 1px solid rgba(118, 118, 118);"> -->
+                                    <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
+                                        <button id="mobile-edit-contact-address-label-button">Done</button>
+                                    </div>
+                                </div>
+                            </div>
+                
+                            <div id="mobile-create-new-contact-address-modal" style="position: absolute; width: 85%; height: 50%; background-color: limegreen; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none;">
+                                <div style="display: flex; width: 100%; justify-content: flex-end;">
+                                    <img id="mobile-close-create-new-contact-address-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px;">
+                                </div>
+                                <div style="display: flex; justify-content: center; width: 100%;">
+                                    <h4 style="font-size: larger; background-color: white; border-radius: 4px; margin: 4px; padding: 5px;">Add Contact Address</h4>
+                                </div>
+                                <div style="display: flex; flex-direction: column; justify-content: space-around; height: 72%; padding: 10px;">
+                                    <label style="font-weight: bold;">Select a label</label>
+                                    <div>
+                                        <select id="mobile-create-new-contact-address-label-select" autocomplete="do-not-autofill" style="display: none; width: 25%; border: 1px solid rgba(118, 118, 118);"></select>
+                                        <input id="mobile-create-new-contact-address-label-input" autocomplete="do-not-autofill" placeholder="Choose" style="width: 25%; border: 1px solid rgba(118, 118, 118); box-sizing: border-box;">
+                                    </div>
+                                    <label style="font-weight: bold;">Enter custom label</label>
+                                    <input id="mobile-create-new-contact-address-label-second-input" autocomplete="do-not-autofill" style="border: 1px solid rgba(118, 118, 118);">
+                                    <label style="font-weight: bold;">Enter physical address</label>
+                                    <input id="mobile-create-new-contact-address-input" style="border: 1px solid rgba(118, 118, 118);">
+                                    <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
+                                        <button id="mobile-create-contact-address-button">Done</button>
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
             </div>
             <div id="mobile-edit-contact-information-row-eight" style="display: flex; justify-content: space-between; width: 100%;">
                 <div id="mobile-edit-contact-organization-container" style="display: flex; flex-direction: column; width: 100%;">
                     <label style="font-weight: bold;">Organization</label>
                     <div style="display: flex; width: 100%;">
                         <input id="mobile-edit-contact-organization" autocomplete="off" placeholder="First Name" style="font-size: 16px; border: 1px solid grey;">
-                        <button style="margin-left: 10px;">Update</button>
+                        <button id="mobile-update-contact-organization-button" style="margin-left: 10px;">Update</button>
                     </div>
                 </div>
             </div>
@@ -1517,8 +1667,8 @@
                 <div id="mobile-edit-contact-role-container" style="display: flex; flex-direction: column; width: 100%;">
                     <label style="font-weight: bold;">Role</label>
                     <div style="display: flex; width: 100%;">
-                        <input id="mobile-edit-contact-role"  autocomplete="off" placeholder="Role" style="font-size: 16px; border: 1px solid grey;">
-                        <button style="margin-left: 10px;">Update</button>
+                        <input id="mobile-edit-contact-organization-role"  autocomplete="off" placeholder="Role" style="font-size: 16px; border: 1px solid grey;">
+                        <button id="mobile-update-contact-organization-role-button" style="margin-left: 10px;">Update</button>
                     </div>
                 </div>
             </div>
@@ -1531,24 +1681,73 @@
                                     <label style="font-weight: bold;">Website</label>
                                 </div>
                                 <div style="display: flex; width: 35%; margin-bottom: 2px; margin-left: 12px;">
-                                    <select id="select-edit-contact-social-media" style="width: 100px; height: 19px; margin-top: 1px; border: 1px solid grey;"></select>
+                                    <select id="mobile-select-edit-contact-website" style="width: 100px; height: 19px; margin-top: 1px; border: 1px solid grey;"></select>
                                     <!-- <button id="create-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: #00d92f;">New</button>
                                     <button id="update-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: lightblue;">Edit</button>
                                     <button id="remove-contact-emailaddress" style="display: flex; align-items: center; height: 19px; background-color: indianred;">Remove</button> -->
-                                    <img id="edit-social-media-label-icon" src="./images/edit-svgrepo-com.svg" style="width: 20px;">
+                                    <img id="mobile-edit-website-label-icon" src="./images/edit-svgrepo-com.svg" style="width: 20px;">
                                 </div>
-                                <button style="font-size: x-small; height: 19px;">Update</button>
-                                <button style="font-size: x-small; height: 19px;">New</button>
-                                <button style="font-size: x-small; height: 19px;">Remove</button>
+                                <button id="mobile-update-contact-website" style="font-size: x-small; display: flex; align-items: center; height: 19px; background-color: lightblue;">Update</button>
+                                <button id="mobile-create-contact-website" style="font-size: x-small; display: flex; align-items: center; height: 19px; background-color: #00d92f;">New</button>
+                                <button id="mobile-remove-contact-website" style="font-size: x-small; display: flex; align-items: center; height: 19px; background-color: indianred;">Remove</button>
                             </div>
                             <div style="display: flex; justify-content: space-between; width: 100%;">
                                 <input id="mobile-edit-contact-social-media" autocomplete="off" placeholder="www.examplesite.com/username" style="width: 65%; font-size: 16px; border: 1px solid grey; box-sizing: border-box;">
                             </div>
                         </div>
                     </div>
+                    <div id="mobile-edit-contact-website-label-modal" style="position: absolute; width: 85%; height: 50%; background-color: dodgerblue; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none;">
+                                <div style="display: flex; width: 100%; justify-content: flex-end;">
+                                    <img id="mobile-close-edit-contact-website-label-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px">
+                                </div>
+                                <div style="display: flex; justify-content: center; width: 100%;">
+                                    <h4 style="font-size: larger; background-color: white; border-radius: 4px; margin: 4px; padding: 5px;">Edit Website Label</h4>
+                                </div>
+                                <div style="display: flex; flex-direction: column; justify-content: space-around; height: 72%; padding: 10px;">
+                                    <div style="display: flex; flex-direction: column;">
+                                        <label style="font-weight: bold;">Current Value</label>
+                                        <input id="mobile-edit-contact-website-label-current-value" readonly style="width: 25%; box-sizing: border-box; border: 1px solid rgb(118, 118, 118); outline: none;">
+                                    </div>
+                                    <label style="font-weight: bold;">Select a label</label>
+                                    <div>
+                                        <select id="mobile-edit-contact-website-label-select" autocomplete="off" style="display: none; width: 25%; border: 1px solid rgba(118, 118, 118);"></select>
+                                        <input id="mobile-edit-contact-website-label-input" placeholder="Choose" style="width: 25%; border: 1px solid rgba(118, 118, 118); box-sizing: border-box;">
+                                    </div>
+                                    <label style="font-weight: bold;">Enter custom label</label>
+                                    <input id="mobile-edit-contact-website-label-second-input" style="border: 1px solid rgba(118, 118, 118);">
+                                    <!-- <label style="font-weight: bold;">Enter website address</label> -->
+                                    <!-- <input id="create-new-contact-website-input" style="border: 1px solid rgba(118, 118, 118);"> -->
+                                    <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
+                                        <button id="mobile-edit-contact-website-label-button">Done</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="mobile-create-new-contact-website-modal" style="position: absolute; width: 85%; height: 50%; background-color: limegreen; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid black; border-radius: 8px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.5); z-index: 1; display: none;">
+                                <div style="display: flex; width: 100%; justify-content: flex-end;">
+                                    <img id="mobile-close-create-new-contact-website-modal" src="./images/close-md-svgrepo-com.svg" style="width: 20px; background-color: red; margin-right: 4px; margin-top: 4px; border-radius: 4px;">
+                                </div>
+                                <div style="display: flex; justify-content: center; width: 100%;">
+                                    <h4 style="font-size: larger; background-color: white; border-radius: 4px; margin: 4px; padding: 5px;">Add Contact Website</h4>
+                                </div>
+                                <div style="display: flex; flex-direction: column; justify-content: space-around; height: 72%; padding: 10px;">
+                                    <label style="font-weight: bold;">Select a label</label>
+                                    <div>
+                                        <select id="mobile-create-new-contact-website-label-select" autocomplete="do-not-autofill" style="display: none; width: 25%; border: 1px solid rgba(118, 118, 118);"></select>
+                                        <input id="mobile-create-new-contact-website-label-input" autocomplete="do-not-autofill" placeholder="Choose" style="width: 25%; border: 1px solid rgba(118, 118, 118); box-sizing: border-box;">
+                                    </div>
+                                    <label style="font-weight: bold;">Enter custom label</label>
+                                    <input id="mobile-create-new-contact-website-label-second-input" autocomplete="do-not-autofill" style="border: 1px solid rgba(118, 118, 118);">
+                                    <label style="font-weight: bold;">Enter website address</label>
+                                    <input id="mobile-create-new-contact-website-input" style="border: 1px solid rgba(118, 118, 118);">
+                                    <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
+                                        <button id="mobile-create-contact-website-button">Done</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
     <div id="mobile-edit-contact-notes-container" style="display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; margin-bottom: 2%;">
         <div id="mobile-edit-contact-notes-label-container" style="display: flex; justify-content: flex-start; width: 96%;">
             <label style="font-weight: bold;">Notes</label>
@@ -1556,7 +1755,7 @@
         <div style="display: flex; justify-content: flex-start; width: 96%;">
              <textarea id="mobile-edit-contact-notes" maxlength="195" style="width: 79.11%; height: 100%; font-family: sans-serif; font-size: 16px; border: 1px solid grey; resize: none; box-sizing: border-box;"></textarea>
              <div id="mobile-edit-contact-notes-button" style="display: flex; height: 100%; align-items: flex-end;">
-                 <button style="margin-left: 10px;">Update</button>
+                 <button id="mobile-update-contact-notes-button" style="margin-left: 10px;">Update</button>
              </div>
         </div>
     </div>
