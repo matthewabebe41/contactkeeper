@@ -9087,7 +9087,7 @@ const allUsers = await getAllUsers();
         if (editContactAddPhotoButton.innerHTML !== "Save Photo") {
             editContactAddPhotoInputContainerElement.style.display = "flex";
             mobileEditContactView.style.overflow = "hidden";
-            document.body.style.touchAction = "pan-x pan-y";
+            document.body.style.overflow = "hidden";
         };
     });
     
@@ -9103,7 +9103,7 @@ const allUsers = await getAllUsers();
         editContactAddPhotoInputContainerElement.style.display = "none";
         editContactAddPhotoButton.innerHTML = "Change Photo";
         mobileEditContactView.style.overflow = "";
-        document.body.style.touchAction = "auto";
+        document.body.style.overflow = "";
     });
     const editContactAddPhotoSaveButton = document.querySelector("#mobile-edit-contact-add-photo-insert-button");
     editContactAddPhotoSaveButton.addEventListener("click", function() {
@@ -18039,7 +18039,7 @@ const allUsers = await getAllUsers();
         // console.log("add new contact photo")
         newContactAddPhotoInputContainerElement.style.display = "flex";
         mobileNewContactView.style.overflow = "hidden";
-        document.body.style.touchAction = "pan-x pan-y";
+        document.body.style.overflow = "hidden";
     });
     //code above is correct
     const closeNewContactAddPhotoIcon = document.querySelector("#mobile-close-new-contact-add-photo-icon");
@@ -18047,7 +18047,7 @@ const allUsers = await getAllUsers();
         newContactAddPhotoInputContainerElement.style.display = "none";
         newContactAddPhotoInputElement.value = "";
         mobileNewContactView.style.overflow = "";
-        document.body.style.touchAction = "auto";
+        document.body.style.overflow = "";
     });
     const newContactAddPhotoSaveButton = document.querySelector("#mobile-new-contact-add-photo-insert-button");
     newContactAddPhotoSaveButton.addEventListener("click", function() {
