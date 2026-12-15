@@ -9080,12 +9080,15 @@ const allUsers = await getAllUsers();
         }
     });
 
+    const mobileEditContactView = document.querySelector("#mobile-edit-contact-view")
     const editContactAddPhotoInputContainerElement = document.querySelector("#mobile-edit-contact-add-photo-input-container")
     editContactAddPhotoButton.addEventListener("click", function() {
         console.log("edit photo")
         if (editContactAddPhotoButton.innerHTML !== "Save Photo") {
             editContactAddPhotoInputContainerElement.style.display = "flex";
-        }
+            mobileEditContactView.style.overflow = "hidden";
+            document.body.style.touchAction = "pan-x pan-y";
+        };
     });
     
     //code above is correct
@@ -9099,6 +9102,8 @@ const allUsers = await getAllUsers();
         const editContactAddPhotoInputContainerElement = document.querySelector("#mobile-edit-contact-add-photo-input-container")
         editContactAddPhotoInputContainerElement.style.display = "none";
         editContactAddPhotoButton.innerHTML = "Change Photo";
+        mobileEditContactView.style.overflow = "";
+        document.body.style.touchAction = "auto";
     });
     const editContactAddPhotoSaveButton = document.querySelector("#mobile-edit-contact-add-photo-insert-button");
     editContactAddPhotoSaveButton.addEventListener("click", function() {
@@ -9128,7 +9133,12 @@ const allUsers = await getAllUsers();
     const editContactRoleElement = document.querySelector("#mobile-edit-contact-organization-role");
     const editContactSocialMediaElement = document.querySelector("#mobile-edit-contact-social-media");
     const editContactNotesElement = document.querySelector("#mobile-edit-contact-notes");
-    editContactNotesElement.style.fontFamily = "sans-serif";;
+    editContactNotesElement.style.fontFamily = "sans-serif";
+
+    const editContactSelectGenderElement = document.querySelector("#mobile-edit-contact-select-gender");
+    const editContactGenderElementWidth = editContactGenderElement.getBoundingClientRect().width;
+    console.log(editContactGenderElementWidth)
+    editContactSelectGenderElement.style.width = `${editContactGenderElementWidth}px`;
 
     //code above is correct
 
@@ -18022,17 +18032,22 @@ const allUsers = await getAllUsers();
     });
     //code above is correct
 
+    const mobileNewContactView = document.querySelector("#mobile-new-contact-view")
     const newContactAddPhotoButton = document.querySelector("#mobile-new-contact-add-photo-button");
     const newContactAddPhotoInputContainerElement = document.querySelector("#mobile-new-contact-add-photo-input-container")
     newContactAddPhotoButton.addEventListener("click", function() {
         // console.log("add new contact photo")
         newContactAddPhotoInputContainerElement.style.display = "flex";
+        mobileNewContactView.style.overflow = "hidden";
+        document.body.style.touchAction = "pan-x pan-y";
     });
     //code above is correct
     const closeNewContactAddPhotoIcon = document.querySelector("#mobile-close-new-contact-add-photo-icon");
     closeNewContactAddPhotoIcon.addEventListener("click", function() {
         newContactAddPhotoInputContainerElement.style.display = "none";
         newContactAddPhotoInputElement.value = "";
+        mobileNewContactView.style.overflow = "";
+        document.body.style.touchAction = "auto";
     });
     const newContactAddPhotoSaveButton = document.querySelector("#mobile-new-contact-add-photo-insert-button");
     newContactAddPhotoSaveButton.addEventListener("click", function() {
